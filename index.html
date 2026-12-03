@@ -1,0 +1,3168 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="HUMMER الصيانة" />
+  <title>HUMMER | نظام إدارة قسم الصيانة</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Cairo', 'sans-serif'] }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    :root {
+      --iphone-ease: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    * { font-family: 'Cairo', sans-serif; -webkit-tap-highlight-color: transparent; }
+    html { scroll-behavior: smooth; font-size: 14px; }
+    body { background-color: #f1f5f9; color: #0f172a; overflow-x: hidden; font-size: 0.92rem; }
+
+    /* ==================== تحسينات الموبايل (< 768px) ==================== */
+    @media (max-width: 767px) {
+      #laptop-ambient-canvas, #pixel-curtain-overlay { display: none !important; }
+      .desktop-label { display: none; }
+      .mobile-label { display: inline; }
+
+      .tab-anim {
+        animation: iphoneSmoothTabIn 0.24s var(--iphone-ease) both !important;
+      }
+
+      @keyframes iphoneSmoothTabIn {
+        0% { opacity: 0.15; transform: translate3d(0, 8px, 0); }
+        100% { opacity: 1; transform: translate3d(0, 0, 0); }
+      }
+
+      @keyframes mobileMenuRightDown {
+        0% { opacity: 0; transform: translate3d(14px, -8px, 0) scale(0.96); }
+        100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+      }
+
+      .mobile-menu-anim {
+        animation: mobileMenuRightDown 0.24s var(--iphone-ease) both;
+        transform-origin: top right;
+      }
+
+      .records-table th {
+        padding: 6px 6px !important;
+        font-size: 10.5px !important;
+        white-space: nowrap;
+      }
+      .records-table td {
+        padding: 6px 6px !important;
+        font-size: 11px !important;
+      }
+      .parts-col {
+        max-width: 115px !important;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+    }
+
+    /* ==================== فخامة وتنقل اللابتوب والكمبيوتر (>= 768px) ==================== */
+    @media (min-width: 768px) {
+      html { font-size: 16px; }
+      body {
+        font-size: 1rem;
+        background: linear-gradient(145deg, #eef6ff 0%, #f8fafc 48%, #e6f0ff 100%);
+        position: relative;
+      }
+
+      #laptop-ambient-canvas {
+        position: fixed;
+        inset: 0;
+        width: 100vw;
+        height: 100vh;
+        pointer-events: none;
+        z-index: 0;
+      }
+
+      #pixel-curtain-overlay {
+        position: fixed;
+        inset: 0;
+        width: 100vw;
+        height: 100vh;
+        pointer-events: none;
+        z-index: 48;
+      }
+
+      #app-container {
+        position: relative;
+        z-index: 1;
+      }
+
+      .desktop-label { display: inline; }
+      .mobile-label { display: none; }
+
+      .royal-nav-group {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        padding: 4px 6px;
+        border-radius: 18px;
+        background: rgba(255, 255, 255, 0.88);
+        border: 1px solid rgba(147, 197, 253, 0.55);
+        box-shadow: 0 8px 24px -12px rgba(15, 23, 42, 0.16);
+      }
+
+      .nav-btn {
+        position: relative;
+        overflow: hidden;
+        transition: background-color 0.2s var(--iphone-ease),
+                    color 0.2s var(--iphone-ease),
+                    box-shadow 0.22s var(--iphone-ease);
+      }
+
+      .nav-btn:hover:not(.nav-btn-active) {
+        color: #1e40af;
+        background: rgba(219, 234, 254, 0.75);
+      }
+
+      .nav-btn-active {
+        background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 55%, #0284c7 100%) !important;
+        color: #ffffff !important;
+        box-shadow:
+          0 10px 22px -6px rgba(37, 99, 235, 0.48),
+          inset 0 1px 0 rgba(255, 255, 255, 0.28);
+      }
+
+      /* الكروت الكبيرة ثابتة بدون هزة أو إزاحة */
+      .luxury-card {
+        position: relative;
+        background: rgba(255, 255, 255, 0.96);
+        border-color: #cbd5e1;
+      }
+
+      /* الحركة والتفاعل على المربعات والعناصر الصغيرة داخل القوائم */
+      .records-table tbody tr.record-row td {
+        cursor: pointer;
+        transition: background-color 0.18s var(--iphone-ease);
+      }
+
+      .records-table tbody tr.record-row:hover td {
+        background-color: rgba(239, 246, 255, 0.72);
+      }
+
+      .cell-chip-anim {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        transition: transform 0.2s var(--iphone-ease),
+                    background-color 0.2s var(--iphone-ease),
+                    color 0.2s var(--iphone-ease),
+                    box-shadow 0.2s var(--iphone-ease);
+      }
+
+      .records-table tbody tr.record-row td:hover .cell-chip-anim {
+        transform: translate3d(0, -1.5px, 0) scale(1.04);
+      }
+
+      @keyframes iphoneSmoothPageIn {
+        0% {
+          opacity: 0;
+          transform: translate3d(0, 10px, 0);
+        }
+        100% {
+          opacity: 1;
+          transform: translate3d(0, 0, 0);
+        }
+      }
+
+      .tab-anim {
+        animation: iphoneSmoothPageIn 0.28s var(--iphone-ease) both;
+      }
+    }
+
+    .staff-amber-text {
+      color: #92400e !important;
+    }
+
+    .smooth-press {
+      transition: transform 0.18s var(--iphone-ease),
+                  background-color 0.2s var(--iphone-ease),
+                  box-shadow 0.22s var(--iphone-ease),
+                  border-color 0.2s var(--iphone-ease);
+    }
+    .smooth-press:hover {
+      transform: translate3d(0, -1px, 0);
+    }
+    .smooth-press:active {
+      transform: scale(0.96);
+    }
+
+    @keyframes modalTopSlideIn {
+      0% { opacity: 0; transform: translate3d(0, -18px, 0) scale(0.985); }
+      100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+    }
+    @keyframes noticeSlide {
+      0% { opacity: 0; transform: translate3d(0, -8px, 0); }
+      15% { opacity: 1; transform: translate3d(0, 0, 0); }
+      85% { opacity: 1; transform: translate3d(0, 0, 0); }
+      100% { opacity: 0; transform: translate3d(0, -6px, 0); }
+    }
+
+    .modal-anim { animation: modalTopSlideIn 0.26s var(--iphone-ease) both; }
+    .notice-anim { animation: noticeSlide 1.9s var(--iphone-ease) forwards; }
+
+    #print-area { display: none; }
+    @media print {
+      html, body {
+        margin: 0 !important;
+        padding: 0 !important;
+        background: #fff !important;
+      }
+      #laptop-ambient-canvas, #pixel-curtain-overlay { display: none !important; }
+      body * { visibility: hidden; }
+      #print-area, #print-area * { visibility: visible; }
+      #print-area {
+        display: block !important;
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        background: #fff !important;
+        color: #000 !important;
+      }
+      @page {
+        size: A4 portrait;
+        margin: 6mm 8mm;
+      }
+      .page-break-day {
+        page-break-after: always;
+        break-after: page;
+      }
+      .page-break-day:last-child {
+        page-break-after: auto;
+        break-after: auto;
+      }
+      table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 11px; }
+      th, td { border: 1px solid #334155; padding: 4.5px 6.5px; text-align: right; vertical-align: middle; }
+      th {
+        background-color: #f1f5f9 !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+        font-weight: 800;
+      }
+      tr.filler-row td {
+        height: 24px;
+        color: transparent;
+      }
+      .summary-box-below-line {
+        margin-top: 8px;
+        padding: 7px 11px;
+        border: 1px solid #cbd5e1;
+        border-radius: 10px;
+        background: #ffffff !important;
+        font-size: 11.5px;
+        font-weight: 800;
+        color: #0f172a;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 16px;
+      }
+      .monthly-grand-summary {
+        margin-top: 10px;
+        padding: 10px 13px;
+        border: 2px solid #0f172a;
+        border-radius: 12px;
+        background: #f8fafc !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+        font-size: 12px;
+        font-weight: 900;
+        color: #0f172a;
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        gap: 14px;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <canvas id="laptop-ambient-canvas" aria-hidden="true"></canvas>
+  <canvas id="pixel-curtain-overlay" aria-hidden="true"></canvas>
+
+  <div id="saved-check-toast" class="fixed top-14 left-1/2 -translate-x-1/2 z-50 pointer-events-none hidden">
+    <div class="bg-slate-900 text-white px-4 py-1.5 rounded-xl shadow-lg flex items-center gap-2 font-bold text-xs border border-blue-400/50">
+      <span class="w-2 h-2 rounded-full bg-blue-400"></span>
+      <span id="saved-toast-text">أُضيف السجل إلى القائمة</span>
+    </div>
+  </div>
+
+  <!-- ==================== الواجهة الرئيسية ==================== -->
+  <div id="app-container" class="flex-1 flex flex-col">
+
+    <!-- شريط القوائم العلوي ومؤشر Firebase -->
+    <nav class="bg-white/90 backdrop-blur-md border-b border-blue-100 sticky top-0 z-30 shadow-xs">
+      <div class="max-w-[1440px] mx-auto px-3 md:px-6 py-1.5 md:py-2.5 relative">
+
+        <!-- صف الموبايل -->
+        <div class="flex md:hidden items-center justify-between relative min-h-[34px]">
+          <div class="flex items-center gap-2 z-10">
+            <button type="button" onclick="toggleMobileMenu(event)" id="mobile-menu-btn" aria-label="القائمة"
+              class="smooth-press w-8 h-8 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-600 border border-blue-200 flex items-center justify-center shadow-xs">
+              <i data-lucide="menu" id="mobile-menu-icon" class="w-4 h-4"></i>
+            </button>
+
+            <div id="sync-status-mobile" class="flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-emerald-50 border border-emerald-300 text-emerald-800 text-[11px] font-extrabold whitespace-nowrap">
+              <span id="sync-dot-mobile" class="w-2 h-2 rounded-full bg-emerald-500"></span>
+              <span id="sync-text-mobile">متصل Firebase</span>
+            </div>
+          </div>
+
+          <button id="install-pwa-btn-mobile" class="smooth-press hidden items-center gap-1 px-2 py-1 rounded-xl bg-amber-500 text-slate-900 text-[10px] font-extrabold whitespace-nowrap z-10">
+            <i data-lucide="download" class="w-3 h-3"></i>
+            <span>تثبيت</span>
+          </button>
+
+          <div id="mobile-nav-drawer" class="hidden md:hidden mobile-menu-anim absolute right-0 top-full mt-2 w-60 bg-white rounded-2xl border border-blue-100 shadow-2xl p-2 space-y-1 z-40">
+            <button onclick="selectMobileTab('dashboard')" id="m-tab-dashboard"
+              class="smooth-press w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-extrabold bg-blue-600 text-white">
+              <span class="flex items-center gap-2">
+                <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
+                <span>السجلات</span>
+              </span>
+              <i data-lucide="chevron-left" class="w-3.5 h-3.5 opacity-80"></i>
+            </button>
+
+            <button onclick="selectMobileTab('add')" id="m-tab-add"
+              class="smooth-press w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-extrabold text-slate-700 hover:bg-blue-50">
+              <span class="flex items-center gap-2">
+                <i data-lucide="plus-circle" class="w-4 h-4 text-blue-600"></i>
+                <span>تسجيل صيانة</span>
+              </span>
+              <i data-lucide="chevron-left" class="w-3.5 h-3.5 text-slate-400"></i>
+            </button>
+
+            <button onclick="selectMobileTab('staff')" id="m-tab-staff"
+              class="smooth-press w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-extrabold text-slate-700 hover:bg-blue-50">
+              <span class="flex items-center gap-2">
+                <i data-lucide="user-plus" class="w-4 h-4 text-amber-600"></i>
+                <span>قائمة الموظف</span>
+              </span>
+              <i data-lucide="chevron-left" class="w-3.5 h-3.5 text-slate-400"></i>
+            </button>
+
+            <button onclick="selectMobileTab('reports')" id="m-tab-reports"
+              class="smooth-press w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-extrabold text-slate-700 hover:bg-blue-50">
+              <span class="flex items-center gap-2">
+                <i data-lucide="printer" class="w-4 h-4 text-blue-600"></i>
+                <span>التقارير</span>
+              </span>
+              <i data-lucide="chevron-left" class="w-3.5 h-3.5 text-slate-400"></i>
+            </button>
+
+            <button onclick="selectMobileTab('activity')" id="m-tab-activity"
+              class="smooth-press w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-extrabold text-slate-700 hover:bg-blue-50">
+              <span class="flex items-center gap-2">
+                <i data-lucide="history" class="w-4 h-4 text-blue-600"></i>
+                <span>سجل النشاط</span>
+              </span>
+              <i data-lucide="chevron-left" class="w-3.5 h-3.5 text-slate-400"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- صف اللابتوب والكمبيوتر -->
+        <div class="hidden md:flex items-center justify-center gap-3 flex-wrap">
+          <div id="sync-status" class="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-emerald-50 border border-emerald-300 text-emerald-800 text-xs font-extrabold whitespace-nowrap shrink-0 transition">
+            <span id="sync-dot" class="w-2 h-2 rounded-full bg-emerald-500"></span>
+            <span id="sync-text">متصل Firebase</span>
+          </div>
+
+          <div class="royal-nav-group">
+            <button onclick="switchTab('dashboard')" id="tab-dashboard" class="smooth-press nav-btn nav-btn-active flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-sm font-extrabold whitespace-nowrap">
+              <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
+              <span>السجلات</span>
+            </button>
+            <button onclick="switchTab('add')" id="tab-add" class="smooth-press nav-btn flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-sm font-bold whitespace-nowrap text-slate-700">
+              <i data-lucide="plus-circle" class="w-4 h-4 text-amber-600"></i>
+              <span>تسجيل صيانة</span>
+            </button>
+            <button onclick="switchTab('staff')" id="tab-staff" class="smooth-press nav-btn flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-sm font-bold whitespace-nowrap text-slate-700">
+              <i data-lucide="user-plus" class="w-4 h-4 text-amber-600"></i>
+              <span>قائمة الموظف</span>
+            </button>
+            <button onclick="switchTab('reports')" id="tab-reports" class="smooth-press nav-btn flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-sm font-bold whitespace-nowrap text-slate-700">
+              <i data-lucide="printer" class="w-4 h-4 text-blue-600"></i>
+              <span>التقارير</span>
+            </button>
+            <button onclick="switchTab('activity')" id="tab-activity" class="smooth-press nav-btn flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-sm font-bold whitespace-nowrap text-slate-700">
+              <i data-lucide="history" class="w-4 h-4 text-purple-600"></i>
+              <span>سجل النشاط</span>
+            </button>
+          </div>
+
+          <button id="install-pwa-btn" class="smooth-press hidden items-center gap-1 px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-900 text-xs font-extrabold whitespace-nowrap shadow-sm">
+            <i data-lucide="download" class="w-3.5 h-3.5"></i>
+            <span>تثبيت</span>
+          </button>
+        </div>
+
+      </div>
+    </nav>
+
+    <!-- المحتوى الرئيسي -->
+    <main class="flex-1 max-w-[1440px] w-full mx-auto px-2.5 sm:px-6 py-3 md:py-4">
+
+      <!-- ==================== TAB 1: السجلات الرئيسية ==================== -->
+      <section id="view-dashboard" class="space-y-3 md:space-y-4 tab-anim">
+
+        <div class="luxury-card bg-white p-2.5 md:p-3.5 rounded-2xl shadow-sm border border-slate-200">
+          <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+            <div class="relative flex-1">
+              <i data-lucide="search" class="w-3.5 h-3.5 md:w-4 md:h-4 text-slate-400 absolute right-3 top-2 md:top-2.5"></i>
+              <input type="text" id="search-input"
+                oninput="handleLiveSearch()"
+                autocomplete="off"
+                placeholder="بحث بالاسم، التاجر، الصنف، أو قطع الغيار..."
+                class="w-full pr-9 md:pr-10 pl-8 py-1.5 md:py-2 rounded-xl border border-slate-300 text-xs md:text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15 outline-none transition" />
+              <button id="clear-search-btn" onclick="clearSearchInput()" title="مسح البحث"
+                class="hidden absolute left-2.5 top-1.5 md:top-2.5 text-slate-400 hover:text-slate-700 transition">
+                <i data-lucide="x" class="w-3.5 h-3.5 md:w-4 md:h-4"></i>
+              </button>
+            </div>
+
+            <div class="flex items-center gap-2 shrink-0">
+              <label for="front-month-picker" class="text-xs md:text-sm font-extrabold text-slate-800 whitespace-nowrap">الشهر</label>
+              <input type="month" id="front-month-picker" onchange="syncMonthPicker(this.value)"
+                class="px-3 py-1.5 md:py-2 rounded-xl border border-blue-300 bg-blue-50/50 text-xs md:text-sm font-extrabold text-slate-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15 outline-none transition" />
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 md:gap-4">
+          <div class="luxury-card bg-white p-3 md:p-4 rounded-2xl shadow-sm border border-slate-200 flex items-center justify-between">
+            <div>
+              <p class="text-[11px] md:text-xs font-bold text-slate-500">عدد سجلات الصيانة</p>
+              <h3 id="kpi-count" class="cell-chip-anim px-2 py-0.5 rounded-lg bg-blue-50/80 text-lg md:text-2xl font-black text-slate-900 mt-0.5 tabular-nums">0</h3>
+            </div>
+            <div class="w-9 h-9 md:w-11 md:h-11 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center">
+              <i data-lucide="clipboard-list" class="w-4 h-4 md:w-5 md:h-5"></i>
+            </div>
+          </div>
+
+          <div class="luxury-card bg-white p-3 md:p-4 rounded-2xl shadow-sm border border-slate-200 flex items-center justify-between">
+            <div>
+              <p class="text-[11px] md:text-xs font-bold text-slate-500">إجمالي الكميات</p>
+              <h3 id="kpi-qty" class="cell-chip-anim px-2 py-0.5 rounded-lg bg-amber-50/80 text-lg md:text-2xl font-black text-slate-900 mt-0.5 tabular-nums">0</h3>
+            </div>
+            <div class="w-9 h-9 md:w-11 md:h-11 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
+              <i data-lucide="layers" class="w-4 h-4 md:w-5 md:h-5"></i>
+            </div>
+          </div>
+
+          <div class="luxury-card bg-white p-3 md:p-4 rounded-2xl shadow-sm border border-slate-200 flex items-center justify-between">
+            <div>
+              <p class="text-[11px] md:text-xs font-bold text-slate-500">تم الإصلاح (بالكمية)</p>
+              <h3 id="kpi-fixed" class="cell-chip-anim px-2 py-0.5 rounded-lg bg-emerald-50/80 text-lg md:text-2xl font-black text-emerald-600 mt-0.5 tabular-nums">0</h3>
+            </div>
+            <div class="w-9 h-9 md:w-11 md:h-11 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+              <i data-lucide="check-circle-2" class="w-4 h-4 md:w-5 md:h-5"></i>
+            </div>
+          </div>
+
+          <div class="luxury-card bg-white p-3 md:p-4 rounded-2xl shadow-sm border border-slate-200 flex items-center justify-between">
+            <div>
+              <p class="text-[11px] md:text-xs font-bold text-slate-500">إجمالي التكلفة</p>
+              <h3 id="kpi-cost" class="cell-chip-anim px-2 py-0.5 rounded-lg bg-purple-50/80 text-lg md:text-2xl font-black text-slate-900 mt-0.5 tabular-nums">0</h3>
+            </div>
+            <div class="w-9 h-9 md:w-11 md:h-11 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center">
+              <i data-lucide="banknote" class="w-4 h-4 md:w-5 md:h-5"></i>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-red-50/90 border border-red-200 px-2.5 md:px-3.5 py-1.5 md:py-2.5 rounded-2xl flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <input type="checkbox" id="select-all-checkbox" onchange="toggleSelectAll(this.checked)" class="w-3.5 h-3.5 md:w-4 md:h-4 accent-red-600 rounded cursor-pointer">
+            <span class="text-[11px] md:text-xs font-bold text-red-900">تحديد الكل (<span id="selected-count">0</span>)</span>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-1.5 md:gap-2">
+            <button onclick="openDeleteSelectedModal()" id="delete-selected-btn" disabled
+              class="smooth-press px-2.5 md:px-3.5 py-1 md:py-1.5 rounded-xl bg-red-600 hover:bg-red-700 disabled:bg-red-300 text-white text-[11px] md:text-xs font-bold flex items-center gap-1">
+              <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+              <span>حذف المحدد</span>
+            </button>
+
+            <button onclick="openDeleteMonthModal()"
+              class="smooth-press px-2.5 md:px-3.5 py-1 md:py-1.5 rounded-xl bg-rose-900 hover:bg-rose-950 text-white text-[11px] md:text-xs font-bold flex items-center gap-1">
+              <i data-lucide="calendar-x" class="w-3.5 h-3.5"></i>
+              <span>حذف السجل الشهري</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="luxury-card bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="records-table w-full text-right border-collapse">
+              <thead>
+                <tr class="bg-slate-900 text-white text-[11px] md:text-xs">
+                  <th class="p-2 md:p-3 w-8 md:w-10">تحديد</th>
+                  <th class="p-2 md:p-3 w-11 md:w-12 text-center">م</th>
+                  <th class="p-2 md:p-3">التاريخ</th>
+                  <th class="p-2 md:p-3 text-amber-300">التاجر</th>
+                  <th class="p-2 md:p-3 text-sky-300">العميل</th>
+                  <th class="p-2 md:p-3">
+                    <span class="mobile-label">الجهاز</span>
+                    <span class="desktop-label">الصنف / الجهاز</span>
+                  </th>
+                  <th class="p-2 md:p-3 text-center">الكمية</th>
+                  <th class="p-2 md:p-3 parts-col">
+                    <span class="mobile-label">قطع الغيار</span>
+                    <span class="desktop-label">قطع الغيار / ما تم عمله</span>
+                  </th>
+                  <th class="p-2 md:p-3 text-center">السعر</th>
+                  <th class="p-2 md:p-3 text-center">الحالة</th>
+                  <th class="p-2 md:p-3 text-center">مرفقات</th>
+                  <th class="p-2 md:p-3 text-center">حذف</th>
+                </tr>
+              </thead>
+              <tbody id="records-tbody" class="divide-y divide-slate-200 text-xs md:text-sm"></tbody>
+            </table>
+          </div>
+          <div id="empty-state" class="hidden py-10 text-center text-slate-400">
+            <i data-lucide="inbox" class="w-10 h-10 mx-auto mb-2 opacity-40"></i>
+            <p class="font-bold text-xs md:text-sm">لا توجد سجلات</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 2: تسجيل صيانة يومي ==================== -->
+      <section id="view-add" class="hidden w-full tab-anim space-y-2.5 md:space-y-3">
+        <div class="luxury-card w-full bg-white rounded-2xl md:rounded-3xl shadow-sm border border-slate-200 p-3 md:p-4">
+          <div class="flex items-center justify-between gap-2 mb-2 pb-1.5 border-b border-slate-100">
+            <div class="flex items-center gap-2">
+              <div class="w-7 h-7 md:w-8 md:h-8 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center">
+                <i data-lucide="wrench" class="w-4 h-4"></i>
+              </div>
+              <h2 class="text-sm md:text-base font-black text-slate-900">تسجيل صيانة يومية</h2>
+            </div>
+            <button type="button" onclick="resetAllFields()" class="smooth-press px-2.5 py-1 rounded-xl bg-slate-100 hover:bg-slate-200 text-[11px] md:text-xs font-bold text-slate-700">
+              تفريغ الكل
+            </button>
+          </div>
+
+          <form id="maintenance-form" class="space-y-2 md:space-y-2.5">
+            <div class="grid grid-cols-2 md:grid-cols-6 gap-2 md:gap-2.5 items-end">
+              <div>
+                <label class="block text-[11px] font-bold text-slate-700 mb-0.5">التاريخ</label>
+                <input type="date" id="f-date"
+                  class="w-full px-2.5 py-1 md:py-1.5 rounded-xl border border-slate-300 font-bold text-xs md:text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15 outline-none transition" />
+              </div>
+
+              <div>
+                <label class="block text-[11px] font-bold text-slate-700 mb-0.5">الحالة</label>
+                <select id="f-status" class="w-full px-2.5 py-1 md:py-1.5 rounded-xl border border-slate-300 text-xs md:text-sm font-bold bg-white focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15 outline-none transition">
+                  <option value="تم الإصلاح">تم الإصلاح</option>
+                  <option value="قيد الإصلاح">قيد الإصلاح</option>
+                  <option value="في انتظار قطع غيار">في انتظار قطع غيار</option>
+                </select>
+              </div>
+
+              <div>
+                <label class="block text-[11px] font-extrabold text-amber-700 mb-0.5">اسم التاجر</label>
+                <input type="text" id="f-trader"
+                  class="w-full px-2.5 py-1 md:py-1.5 rounded-xl border border-slate-300 bg-white text-xs md:text-sm font-bold focus:border-amber-500 focus:ring-2 focus:ring-amber-500/15 outline-none transition" />
+              </div>
+
+              <div>
+                <label class="block text-[11px] font-extrabold text-sky-700 mb-0.5">اسم العميل</label>
+                <input type="text" id="f-client"
+                  class="w-full px-2.5 py-1 md:py-1.5 rounded-xl border border-slate-300 bg-white text-xs md:text-sm font-bold focus:border-sky-500 focus:ring-2 focus:ring-sky-500/15 outline-none transition" />
+              </div>
+
+              <div>
+                <label class="block text-[11px] font-bold text-slate-700 mb-0.5">الصنف / الجهاز</label>
+                <input type="text" id="f-device"
+                  class="w-full px-2.5 py-1 md:py-1.5 rounded-xl border border-slate-300 text-xs md:text-sm font-bold focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15 outline-none transition" />
+              </div>
+
+              <div class="grid grid-cols-2 gap-1.5">
+                <div>
+                  <label class="block text-[11px] font-bold text-slate-700 mb-0.5">الكمية</label>
+                  <input type="number" id="f-qty" value="1" min="0"
+                    class="w-full px-2 py-1 md:py-1.5 rounded-xl border border-slate-300 text-xs md:text-sm font-bold focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15 outline-none transition" />
+                </div>
+
+                <div>
+                  <label class="block text-[11px] font-bold text-slate-700 mb-0.5">السعر</label>
+                  <input type="number" id="f-cost" step="0.01"
+                    class="w-full px-2 py-1 md:py-1.5 rounded-xl border border-slate-300 text-xs md:text-sm font-bold focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15 outline-none transition" />
+                </div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-2 md:gap-2.5 items-end">
+              <div class="md:col-span-9">
+                <label class="block text-[11px] font-bold text-slate-700 mb-0.5">قطع الغيار / ما تم عمله</label>
+                <textarea id="f-parts" rows="2"
+                  class="w-full px-3 py-1.5 rounded-xl border border-slate-300 text-xs md:text-sm leading-snug focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15 outline-none transition"></textarea>
+              </div>
+
+              <div class="md:col-span-3 flex items-stretch md:items-end gap-2">
+                <label class="flex items-center justify-center gap-1 px-2.5 py-1.5 border border-dashed border-slate-300 rounded-xl hover:border-blue-500 bg-slate-50 cursor-pointer transition shrink-0">
+                  <i data-lucide="image-plus" class="w-3.5 h-3.5 text-slate-500"></i>
+                  <span class="text-[11px] font-bold text-slate-700">مرفقات</span>
+                  <input type="file" id="f-files" multiple accept="image/*,.pdf" class="hidden" onchange="handleFilePreview(this, 'add')" />
+                </label>
+
+                <button type="submit" id="save-record-btn"
+                  class="smooth-press flex-1 py-1.5 md:py-2 bg-slate-900 hover:bg-blue-700 text-white text-xs md:text-sm font-extrabold rounded-xl shadow flex items-center justify-center gap-1.5">
+                  <i data-lucide="save" class="w-4 h-4 text-amber-400"></i>
+                  <span>إضافة للقائمة</span>
+                </button>
+              </div>
+            </div>
+
+            <div id="file-preview-list" class="flex flex-wrap gap-2"></div>
+          </form>
+        </div>
+
+        <div class="bg-red-50/90 border border-red-200 px-2.5 md:px-3.5 py-1.5 rounded-2xl flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <input type="checkbox" id="daily-select-all-checkbox" onchange="toggleDailySelectAll(this.checked)" class="w-3.5 h-3.5 md:w-4 md:h-4 accent-red-600 rounded cursor-pointer">
+            <span class="text-[11px] md:text-xs font-bold text-red-900">تحديد الكل (<span id="daily-selected-count">0</span>)</span>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-1.5 md:gap-2">
+            <button type="button" id="daily-delete-selected-btn" onclick="openDeleteSelectedDailyModal()" disabled
+              class="smooth-press px-2.5 md:px-3 py-1 rounded-xl bg-red-600 hover:bg-red-700 disabled:bg-red-300 text-white text-[11px] md:text-xs font-bold flex items-center gap-1">
+              <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+              <span>حذف المحدد</span>
+            </button>
+
+            <button type="button" id="delete-all-daily-btn" onclick="openDeleteAllDailyModal()" disabled
+              class="smooth-press px-2.5 md:px-3 py-1 rounded-xl bg-rose-900 hover:bg-rose-950 disabled:bg-rose-300 text-white text-[11px] md:text-xs font-extrabold flex items-center gap-1 shadow-xs">
+              <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+              <span>حذف الكل</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="luxury-card bg-white rounded-2xl shadow-sm border border-blue-200 overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="records-table w-full text-right border-collapse">
+              <thead>
+                <tr class="bg-slate-900 text-white text-[11px] md:text-xs">
+                  <th class="p-2 md:p-2.5 w-8 md:w-10">تحديد</th>
+                  <th class="p-2 md:p-2.5 w-11 md:w-12 text-center">م</th>
+                  <th class="p-2 md:p-2.5">التاريخ</th>
+                  <th class="p-2 md:p-2.5 text-amber-300">التاجر</th>
+                  <th class="p-2 md:p-2.5 text-sky-300">العميل</th>
+                  <th class="p-2 md:p-2.5">
+                    <span class="mobile-label">الجهاز</span>
+                    <span class="desktop-label">الصنف / الجهاز</span>
+                  </th>
+                  <th class="p-2 md:p-2.5 text-center">الكمية</th>
+                  <th class="p-2 md:p-2.5 parts-col">
+                    <span class="mobile-label">قطع الغيار</span>
+                    <span class="desktop-label">قطع الغيار / ما تم عمله</span>
+                  </th>
+                  <th class="p-2 md:p-2.5 text-center">السعر</th>
+                  <th class="p-2 md:p-2.5 text-center">الحالة</th>
+                  <th class="p-2 md:p-2.5 text-center">مرفقات</th>
+                  <th class="p-2 md:p-2.5 text-center">حذف</th>
+                </tr>
+              </thead>
+              <tbody id="daily-review-tbody" class="divide-y divide-slate-200 text-xs md:text-sm"></tbody>
+            </table>
+          </div>
+
+          <div id="daily-review-empty" class="py-6 text-center text-slate-400">
+            <i data-lucide="inbox" class="w-8 h-8 mx-auto mb-1 opacity-40"></i>
+            <p class="font-bold text-xs md:text-sm">لا توجد سجلات</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 3: قائمة الموظف ==================== -->
+      <section id="view-staff" class="hidden w-full tab-anim space-y-2.5 md:space-y-3">
+        <div class="luxury-card w-full bg-white rounded-2xl md:rounded-3xl shadow-sm border border-amber-200 p-3 md:p-4">
+          <div class="flex items-center justify-between gap-2 mb-2 pb-1.5 border-b border-slate-100">
+            <div class="flex items-center gap-2">
+              <div class="w-7 h-7 md:w-8 md:h-8 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center">
+                <i data-lucide="user-plus" class="w-4 h-4"></i>
+              </div>
+              <h2 class="text-sm md:text-base font-black text-slate-900">قائمة الموظف</h2>
+            </div>
+            <button type="button" onclick="resetStaffFields()" class="smooth-press px-2.5 py-1 rounded-xl bg-slate-100 hover:bg-slate-200 text-[11px] md:text-xs font-bold text-slate-700">
+              تفريغ الكل
+            </button>
+          </div>
+
+          <form id="staff-maintenance-form" class="space-y-2 md:space-y-2.5">
+            <div class="grid grid-cols-2 md:grid-cols-6 gap-2 md:gap-2.5 items-end">
+              <div>
+                <label class="block text-[11px] font-bold text-slate-700 mb-0.5">التاريخ</label>
+                <input type="date" id="s-date"
+                  class="w-full px-2.5 py-1 md:py-1.5 rounded-xl border border-slate-300 font-bold text-xs md:text-sm focus:border-amber-500 focus:ring-2 focus:ring-amber-500/15 outline-none transition" />
+              </div>
+
+              <div>
+                <label class="block text-[11px] font-bold text-slate-700 mb-0.5">الحالة</label>
+                <select id="s-status" class="w-full px-2.5 py-1 md:py-1.5 rounded-xl border border-slate-300 text-xs md:text-sm font-bold bg-white focus:border-amber-500 focus:ring-2 focus:ring-amber-500/15 outline-none transition">
+                  <option value="قيد الإصلاح">قيد الإصلاح</option>
+                  <option value="تم الإصلاح">تم الإصلاح</option>
+                  <option value="في انتظار قطع غيار">في انتظار قطع غيار</option>
+                </select>
+              </div>
+
+              <div>
+                <label class="block text-[11px] font-extrabold text-amber-700 mb-0.5">اسم التاجر</label>
+                <input type="text" id="s-trader"
+                  class="w-full px-2.5 py-1 md:py-1.5 rounded-xl border border-slate-300 bg-white text-xs md:text-sm font-bold focus:border-amber-500 focus:ring-2 focus:ring-amber-500/15 outline-none transition" />
+              </div>
+
+              <div>
+                <label class="block text-[11px] font-extrabold text-sky-700 mb-0.5">اسم العميل</label>
+                <input type="text" id="s-client"
+                  class="w-full px-2.5 py-1 md:py-1.5 rounded-xl border border-slate-300 bg-white text-xs md:text-sm font-bold focus:border-sky-500 focus:ring-2 focus:ring-sky-500/15 outline-none transition" />
+              </div>
+
+              <div>
+                <label class="block text-[11px] font-bold text-slate-700 mb-0.5">الصنف / الجهاز</label>
+                <input type="text" id="s-device"
+                  class="w-full px-2.5 py-1 md:py-1.5 rounded-xl border border-slate-300 text-xs md:text-sm font-bold focus:border-amber-500 focus:ring-2 focus:ring-amber-500/15 outline-none transition" />
+              </div>
+
+              <div class="grid grid-cols-2 gap-1.5">
+                <div>
+                  <label class="block text-[11px] font-bold text-slate-700 mb-0.5">الكمية</label>
+                  <input type="number" id="s-qty" value="1" min="0"
+                    class="w-full px-2 py-1 md:py-1.5 rounded-xl border border-slate-300 text-xs md:text-sm font-bold focus:border-amber-500 focus:ring-2 focus:ring-amber-500/15 outline-none transition" />
+                </div>
+
+                <div>
+                  <label class="block text-[11px] font-bold text-slate-700 mb-0.5">السعر</label>
+                  <input type="number" id="s-cost" step="0.01"
+                    class="w-full px-2 py-1 md:py-1.5 rounded-xl border border-slate-300 text-xs md:text-sm font-bold focus:border-amber-500 focus:ring-2 focus:ring-amber-500/15 outline-none transition" />
+                </div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-2 md:gap-2.5 items-end">
+              <div class="md:col-span-9">
+                <label class="block text-[11px] font-bold text-slate-700 mb-0.5">قطع الغيار / ما تم عمله</label>
+                <textarea id="s-parts" rows="2"
+                  class="w-full px-3 py-1.5 rounded-xl border border-slate-300 text-xs md:text-sm leading-snug focus:border-amber-500 focus:ring-2 focus:ring-amber-500/15 outline-none transition"></textarea>
+              </div>
+
+              <div class="md:col-span-3 flex items-stretch md:items-end gap-2">
+                <label class="flex items-center justify-center gap-1 px-2.5 py-1.5 border border-dashed border-slate-300 rounded-xl hover:border-amber-500 bg-slate-50 cursor-pointer transition shrink-0">
+                  <i data-lucide="image-plus" class="w-3.5 h-3.5 text-slate-500"></i>
+                  <span class="text-[11px] font-bold text-slate-700">مرفقات</span>
+                  <input type="file" id="s-files" multiple accept="image/*,.pdf" class="hidden" onchange="handleFilePreview(this, 'staff')" />
+                </label>
+
+                <button type="submit" id="save-staff-record-btn"
+                  class="smooth-press flex-1 py-1.5 md:py-2 bg-amber-600 hover:bg-amber-700 text-white text-xs md:text-sm font-extrabold rounded-xl shadow flex items-center justify-center gap-1.5">
+                  <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                  <span>إضافة للقائمة</span>
+                </button>
+              </div>
+            </div>
+
+            <div id="staff-file-preview-list" class="flex flex-wrap gap-2"></div>
+          </form>
+        </div>
+
+        <div class="bg-red-50/90 border border-red-200 px-2.5 md:px-3.5 py-1.5 rounded-2xl flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <input type="checkbox" id="staff-select-all-checkbox" onchange="toggleStaffSelectAll(this.checked)" class="w-3.5 h-3.5 md:w-4 md:h-4 accent-red-600 rounded cursor-pointer">
+            <span class="text-[11px] md:text-xs font-bold text-red-900">تحديد الكل (<span id="staff-selected-count">0</span>)</span>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-1.5 md:gap-2">
+            <button type="button" id="staff-delete-selected-btn" onclick="openDeleteSelectedStaffModal()" disabled
+              class="smooth-press px-2.5 md:px-3 py-1 rounded-xl bg-red-600 hover:bg-red-700 disabled:bg-red-300 text-white text-[11px] md:text-xs font-bold flex items-center gap-1">
+              <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+              <span>حذف المحدد</span>
+            </button>
+
+            <button type="button" id="delete-all-staff-btn" onclick="openDeleteAllStaffModal()" disabled
+              class="smooth-press px-2.5 md:px-3 py-1 rounded-xl bg-rose-900 hover:bg-rose-950 disabled:bg-rose-300 text-white text-[11px] md:text-xs font-extrabold flex items-center gap-1 shadow-xs">
+              <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+              <span>حذف الكل</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="luxury-card bg-white rounded-2xl shadow-sm border border-amber-200 overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="records-table w-full text-right border-collapse">
+              <thead>
+                <tr class="bg-slate-900 text-white text-[11px] md:text-xs">
+                  <th class="p-2 md:p-2.5 w-8 md:w-10">تحديد</th>
+                  <th class="p-2 md:p-2.5 w-11 md:w-12 text-center">م</th>
+                  <th class="p-2 md:p-2.5">التاريخ</th>
+                  <th class="p-2 md:p-2.5 text-amber-300">التاجر</th>
+                  <th class="p-2 md:p-2.5 text-sky-300">العميل</th>
+                  <th class="p-2 md:p-2.5">
+                    <span class="mobile-label">الجهاز</span>
+                    <span class="desktop-label">الصنف / الجهاز</span>
+                  </th>
+                  <th class="p-2 md:p-2.5 text-center">الكمية</th>
+                  <th class="p-2 md:p-2.5 parts-col">
+                    <span class="mobile-label">قطع الغيار</span>
+                    <span class="desktop-label">قطع الغيار / ما تم عمله</span>
+                  </th>
+                  <th class="p-2 md:p-2.5 text-center">السعر</th>
+                  <th class="p-2 md:p-2.5 text-center">الحالة</th>
+                  <th class="p-2 md:p-2.5 text-center">مرفقات</th>
+                  <th class="p-2 md:p-2.5 text-center">حذف</th>
+                </tr>
+              </thead>
+              <tbody id="staff-records-tbody" class="divide-y divide-slate-200 text-xs md:text-sm"></tbody>
+            </table>
+          </div>
+
+          <div id="staff-empty-state" class="py-6 text-center text-slate-400">
+            <i data-lucide="inbox" class="w-8 h-8 mx-auto mb-1 opacity-40"></i>
+            <p class="font-bold text-xs md:text-sm">لا توجد سجلات</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 4: التقارير ==================== -->
+      <section id="view-reports" class="hidden w-full space-y-5 tab-anim">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-5">
+
+          <div class="luxury-card bg-white p-5 rounded-3xl shadow-sm border border-slate-200 flex flex-col justify-between">
+            <div>
+              <div class="w-10 h-10 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center mb-3">
+                <i data-lucide="calendar-check" class="w-5 h-5"></i>
+              </div>
+              <h3 class="text-base font-black text-slate-900">تقرير يومي</h3>
+            </div>
+            <button onclick="saveAndPrintDailyReport()"
+              class="smooth-press mt-5 w-full py-2.5 bg-amber-500 hover:bg-amber-600 text-slate-950 font-extrabold rounded-xl shadow flex items-center justify-center gap-1.5 text-xs">
+              <i data-lucide="file-down" class="w-4 h-4"></i>
+              <span>حفظ وطباعة اليوم</span>
+            </button>
+          </div>
+
+          <div class="luxury-card bg-white p-5 rounded-3xl shadow-sm border border-slate-200 flex flex-col justify-between">
+            <div>
+              <div class="w-10 h-10 rounded-2xl bg-blue-100 text-blue-700 flex items-center justify-center mb-3">
+                <i data-lucide="calendar-range" class="w-5 h-5"></i>
+              </div>
+              <h3 class="text-base font-black text-slate-900">التقرير الشهري</h3>
+              <div class="mt-2.5">
+                <input type="month" id="report-month-picker" onchange="syncMonthPicker(this.value)"
+                  class="w-full px-3 py-1.5 rounded-xl border border-slate-300 text-xs font-bold bg-slate-50" />
+              </div>
+            </div>
+            <button onclick="printReport('monthly')"
+              class="smooth-press mt-4 w-full py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-extrabold rounded-xl shadow flex items-center justify-center gap-1.5 text-xs">
+              <i data-lucide="printer" class="w-4 h-4"></i>
+              <span>طباعة الشهري</span>
+            </button>
+          </div>
+
+          <div class="luxury-card bg-white p-5 rounded-3xl shadow-sm border border-slate-200 flex flex-col justify-between">
+            <div>
+              <div class="w-10 h-10 rounded-2xl bg-slate-900 text-amber-400 flex items-center justify-center mb-3">
+                <i data-lucide="files" class="w-5 h-5"></i>
+              </div>
+              <h3 class="text-base font-black text-slate-900">تقرير عادي شامل</h3>
+            </div>
+            <button onclick="printReport('all')"
+              class="smooth-press mt-5 w-full py-2.5 bg-slate-900 hover:bg-slate-800 text-white font-extrabold rounded-xl shadow flex items-center justify-center gap-1.5 text-xs">
+              <i data-lucide="file-text" class="w-4 h-4"></i>
+              <span>طباعة التقرير العادي</span>
+            </button>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- ==================== TAB 5: سجل النشاط ==================== -->
+      <section id="view-activity" class="hidden w-full tab-anim">
+        <div class="luxury-card w-full bg-white rounded-3xl shadow-sm border border-slate-200 p-5 md:p-6">
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <h2 class="text-base md:text-lg font-black text-slate-900 flex items-center gap-2">
+              <i data-lucide="activity" class="w-4 h-4 md:w-5 md:h-5 text-purple-600"></i>
+              <span>سجل النشاط</span>
+            </h2>
+          </div>
+          <div id="activity-list" class="grid grid-cols-1 md:grid-cols-2 gap-2.5"></div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- ==================== نافذة تعديل / مراجعة السجل ==================== -->
+  <div id="edit-modal" class="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-[2px] hidden items-start justify-center p-3 pt-3 md:pt-5 overflow-y-auto">
+    <div class="bg-white rounded-3xl max-w-4xl w-full p-4 md:p-6 shadow-2xl modal-anim border border-slate-200">
+      <div class="flex items-center justify-between gap-2 mb-3 pb-2.5 border-b border-slate-100">
+        <div class="flex items-center gap-2">
+          <div class="w-8 h-8 md:w-9 md:h-9 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center">
+            <i data-lucide="pencil" class="w-4 h-4"></i>
+          </div>
+          <h3 id="edit-modal-title" class="text-sm md:text-base font-black text-slate-900">تعديل سجل صيانة</h3>
+        </div>
+        <button type="button" onclick="closeEditModal()" class="smooth-press p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <form id="edit-record-form" class="space-y-2.5 md:space-y-3.5">
+        <input type="hidden" id="edit-id" />
+
+        <div class="flex flex-wrap items-center gap-2 pb-2 border-b border-slate-100">
+          <button type="submit" id="edit-submit-btn"
+            class="smooth-press flex-1 min-w-[120px] py-2 md:py-2.5 bg-slate-900 hover:bg-blue-700 text-white text-xs md:text-sm font-extrabold rounded-xl shadow flex items-center justify-center gap-1.5">
+            <i data-lucide="save" class="w-4 h-4 text-amber-400"></i>
+            <span>حفظ</span>
+          </button>
+
+          <button type="button" id="move-to-main-btn" onclick="saveAndMoveStaffToMain()"
+            class="smooth-press hidden flex-1 min-w-[140px] py-2 md:py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs md:text-sm font-extrabold rounded-xl shadow flex items-center justify-center gap-1.5">
+            <i data-lucide="arrow-up-circle" class="w-4 h-4"></i>
+            <span>نقل للسجل الرئيسي</span>
+          </button>
+
+          <button type="button" onclick="closeEditModal()"
+            class="smooth-press px-3.5 py-2 md:py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs md:text-sm font-bold rounded-xl">
+            إلغاء
+          </button>
+        </div>
+
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-2.5 md:gap-3">
+          <div>
+            <label class="block text-[11px] md:text-xs font-bold text-slate-700 mb-1">التاريخ</label>
+            <input type="date" id="edit-date" required
+              class="w-full px-3 py-1.5 rounded-xl border border-slate-300 font-bold text-xs md:text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15 outline-none transition" />
+          </div>
+
+          <div>
+            <label class="block text-[11px] md:text-xs font-bold text-slate-700 mb-1">الحالة</label>
+            <select id="edit-status"
+              class="w-full px-3 py-1.5 rounded-xl border border-slate-300 text-xs md:text-sm font-bold bg-white focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15 outline-none transition">
+              <option value="تم الإصلاح">تم الإصلاح</option>
+              <option value="قيد الإصلاح">قيد الإصلاح</option>
+              <option value="في انتظار قطع غيار">في انتظار قطع غيار</option>
+            </select>
+          </div>
+
+          <div class="col-span-2 grid grid-cols-2 gap-2.5 md:gap-3 p-2 md:px-3 md:py-1.5 rounded-2xl bg-slate-50 border border-slate-200 items-end">
+            <div>
+              <label class="block text-[11px] md:text-xs font-extrabold text-amber-700 mb-1">اسم التاجر</label>
+              <input type="text" id="edit-trader"
+                class="w-full px-3 py-1.5 rounded-xl border border-slate-300 bg-white text-xs md:text-sm font-bold focus:border-amber-500 focus:ring-2 focus:ring-amber-500/15 outline-none transition" />
+            </div>
+
+            <div>
+              <label class="block text-[11px] md:text-xs font-extrabold text-sky-700 mb-1">اسم العميل</label>
+              <input type="text" id="edit-client"
+                class="w-full px-3 py-1.5 rounded-xl border border-slate-300 bg-white text-xs md:text-sm font-bold focus:border-sky-500 focus:ring-2 focus:ring-sky-500/15 outline-none transition" />
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 md:grid-cols-3 gap-2.5 md:gap-3">
+          <div class="col-span-2 md:col-span-1">
+            <label class="block text-[11px] md:text-xs font-bold text-slate-700 mb-1">الصنف / الجهاز</label>
+            <input type="text" id="edit-device"
+              class="w-full px-3 py-1.5 rounded-xl border border-slate-300 text-xs md:text-sm font-bold focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15 outline-none transition" />
+          </div>
+
+          <div>
+            <label class="block text-[11px] md:text-xs font-bold text-slate-700 mb-1">الكمية</label>
+            <input type="number" id="edit-qty" min="0" required
+              class="w-full px-3 py-1.5 rounded-xl border border-slate-300 text-xs md:text-sm font-bold focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15 outline-none transition" />
+          </div>
+
+          <div>
+            <label class="block text-[11px] md:text-xs font-bold text-slate-700 mb-1">السعر / التكلفة</label>
+            <input type="number" id="edit-cost" step="0.01"
+              class="w-full px-3 py-1.5 rounded-xl border border-slate-300 text-xs md:text-sm font-bold focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15 outline-none transition" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-[11px] md:text-xs font-bold text-slate-700 mb-1">قطع الغيار / ما تم عمله</label>
+          <textarea id="edit-parts" rows="5"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs md:text-sm leading-relaxed focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15 outline-none transition"></textarea>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== نافذة تأكيد الحذف ==================== -->
+  <div id="delete-modal" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm hidden items-start justify-center p-4 pt-4 md:pt-6 overflow-y-auto">
+    <div class="bg-white rounded-3xl max-w-md w-full p-5 shadow-2xl modal-anim">
+      <div class="flex items-center gap-2.5 text-red-600 mb-2.5">
+        <div class="w-9 h-9 rounded-full bg-red-100 flex items-center justify-center">
+          <i data-lucide="alert-triangle" class="w-4 h-4"></i>
+        </div>
+        <h3 id="delete-modal-title" class="text-base font-black">تأكيد الحذف</h3>
+      </div>
+      <p id="delete-modal-desc" class="text-[11px] text-slate-600 font-bold mb-2.5"></p>
+      <ul id="delete-preview-list" class="max-h-44 overflow-y-auto bg-slate-50 rounded-xl p-2.5 space-y-1 text-[11px] font-bold text-slate-800 border border-slate-200 mb-4"></ul>
+      <div class="flex gap-2.5">
+        <button id="confirm-delete-btn" class="smooth-press flex-1 py-2 bg-red-600 hover:bg-red-700 text-white text-xs font-extrabold rounded-xl">
+          تأكيد الحذف
+        </button>
+        <button onclick="closeDeleteModal()" class="smooth-press flex-1 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold rounded-xl">
+          إلغاء
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== نافذة عرض وتنزيل المرفقات ==================== -->
+  <div id="attachments-modal" class="fixed inset-0 z-50 bg-slate-900/75 backdrop-blur-sm hidden items-start justify-center p-4 pt-4 md:pt-6 overflow-y-auto">
+    <div class="bg-white rounded-3xl max-w-3xl w-full p-5 shadow-2xl modal-anim">
+      <div class="flex items-center justify-between mb-3 pb-2.5 border-b border-slate-100">
+        <h3 class="text-base font-black text-slate-900 flex items-center gap-2">
+          <i data-lucide="paperclip" class="w-4 h-4 text-amber-600"></i>
+          <span>المرفقات</span>
+        </h3>
+        <button onclick="closeAttachmentsModal()" class="smooth-press p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div id="attachments-viewer" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 max-h-[68vh] overflow-y-auto"></div>
+    </div>
+  </div>
+
+  <!-- ==================== قالب الطباعة ==================== -->
+  <div id="print-area" dir="rtl"></div>
+
+  <!-- ==================== Firebase + App Logic ==================== -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+    import { getAnalytics } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-analytics.js";
+    import {
+      getFirestore, collection, doc, setDoc, deleteDoc, onSnapshot
+    } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyDHRxPX6ljFyuj63LwfAj7Sf8w5I3X3lL8",
+      authDomain: "hummer-2026.firebaseapp.com",
+      projectId: "hummer-2026",
+      storageBucket: "hummer-2026.firebasestorage.app",
+      messagingSenderId: "1001443694777",
+      appId: "1:1001443694777:web:0ed651c50fa7699d88a368",
+      measurementId: "G-W12G9PZVHK"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    try { getAnalytics(app); } catch (_) {}
+    const db = getFirestore(app);
+    const colRef = collection(db, "hummer_maintenance_records");
+
+    const STORAGE_KEY = "hummer_records_local_v22";
+    const ACTIVITY_KEY = "hummer_activity_local_v22";
+    const DAILY_SAVED_KEY = "hummer_daily_saved_date_v22";
+
+    const ARABIC_MONTHS = {
+      "01": "يناير", "02": "فبراير", "03": "مارس", "04": "أبريل",
+      "05": "مايو", "06": "يونيو", "07": "يوليو", "08": "أغسطس",
+      "09": "سبتمبر", "10": "أكتوبر", "11": "نوفمبر", "12": "ديسمبر"
+    };
+
+    function toEnDigits(val) {
+      if (val === null || val === undefined) return "";
+      return String(val).replace(/[٠-٩]/g, d => "0123456789"["٠١٢٣٤٥٦٧٨٩".indexOf(d)]);
+    }
+
+    function getTodayISO() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, "0");
+      const d = String(now.getDate()).padStart(2, "0");
+      return toEnDigits(`${y}-${m}-${d}`);
+    }
+
+    function formatDisplayDate(isoDate) {
+      if (!isoDate) return "";
+      const cleanIso = toEnDigits(isoDate);
+      const [y, m, d] = cleanIso.split("-");
+      return toEnDigits(`${Number(d)}/${Number(m)}/${y}`);
+    }
+
+    function formatMonthArabic(monthVal) {
+      if (!monthVal || !monthVal.includes("-")) return toEnDigits(monthVal || "");
+      const [y, m] = toEnDigits(monthVal).split("-");
+      const monthName = ARABIC_MONTHS[m] || m;
+      return `الشهر ${monthName} ${toEnDigits(y)}`;
+    }
+
+    function formatIssueDateOnly() {
+      return formatDisplayDate(getTodayISO());
+    }
+
+    function formatDateAndTime(ts) {
+      const d = new Date(Number(ts) || Date.now());
+      const dayStr = `${d.getDate()}/${d.getMonth() + 1}/${d.getFullYear()}`;
+      const hh = String(d.getHours()).padStart(2, "0");
+      const mm = String(d.getMinutes()).padStart(2, "0");
+      return toEnDigits(`${dayStr} - ${hh}:${mm}`);
+    }
+
+    function loadActivityStore() {
+      try {
+        const parsed = JSON.parse(localStorage.getItem(ACTIVITY_KEY) || "null");
+        if (parsed && typeof parsed === "object" && !Array.isArray(parsed) && Array.isArray(parsed.items)) {
+          return {
+            items: parsed.items
+              .filter(item => item.section !== "الدردشة")
+              .map(item => ({
+                section: item.section || "السجلات",
+                action: toEnDigits(item.action || item.text || ""),
+                datetime: toEnDigits(item.datetime || item.time || formatDateAndTime(Date.now()))
+              }))
+          };
+        }
+        if (Array.isArray(parsed)) {
+          return {
+            items: parsed
+              .filter(item => item.section !== "الدردشة")
+              .map(item => ({
+                section: item.section || "السجلات",
+                action: toEnDigits(item.action || item.text || ""),
+                datetime: toEnDigits(item.datetime || item.time || formatDateAndTime(Date.now()))
+              }))
+          };
+        }
+      } catch (_) {}
+      return { items: [] };
+    }
+
+    let records = deduplicateById(JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]"));
+    let activityStore = loadActivityStore();
+    let selectedIds = new Set();
+    let dailySelectedIds = new Set();
+    let staffSelectedIds = new Set();
+    let tempAttachments = [];
+    let staffTempAttachments = [];
+    let pendingDeleteAction = null;
+    let isSubmittingRecord = false;
+    let lastSubmitFingerprint = "";
+    let lastSubmitTimestamp = 0;
+    let toastTimer = null;
+    let mobileMenuOpen = false;
+    const recentlyDeletedIds = new Set();
+
+    function deduplicateById(arr) {
+      const map = new Map();
+      arr.forEach(item => {
+        if (!item || !item.id || recentlyDeletedIds.has(item.id)) return;
+        const normalized = {
+          ...item,
+          date: toEnDigits(item.date || ""),
+          qty: Number(toEnDigits(item.qty)) || 0,
+          cost: Number(toEnDigits(item.cost)) || 0,
+          isStaffEntry: Boolean(item.isStaffEntry),
+          isPendingStaffReview: Boolean(item.isPendingStaffReview),
+          isPendingDailyReview: Boolean(item.isPendingDailyReview),
+          attachments: Array.isArray(item.attachments) ? item.attachments : []
+        };
+        if (!map.has(item.id)) {
+          map.set(item.id, normalized);
+        }
+      });
+      return [...map.values()].sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+    }
+
+    function normalizeArabic(str) {
+      if (!str) return "";
+      return toEnDigits(str)
+        .toLowerCase()
+        .replace(/[أإآا]/g, "ا")
+        .replace(/ى/g, "ي")
+        .replace(/ة/g, "ه")
+        .replace(/ؤ/g, "و")
+        .replace(/ئ/g, "ي")
+        .replace(/[\u064B-\u065F]/g, "")
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+
+    /* ==================== منظومة الأصوات الفورية ==================== */
+    const SoundEngine = (() => {
+      let ctx = null;
+      let lastTypeAt = 0;
+
+      function ensureCtx() {
+        if (!ctx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) ctx = new AC();
+        }
+        if (ctx && ctx.state === "suspended") {
+          ctx.resume().catch(() => {});
+        }
+        return ctx;
+      }
+
+      ensureCtx();
+      window.addEventListener("DOMContentLoaded", ensureCtx, { once: true });
+      window.addEventListener("pointerdown", ensureCtx, { passive: true });
+      window.addEventListener("touchstart", ensureCtx, { passive: true });
+      window.addEventListener("keydown", ensureCtx, { passive: true });
+
+      function runWithCtx(fn) {
+        const ac = ensureCtx();
+        if (!ac) return;
+        if (ac.state === "running") fn(ac);
+        else ac.resume().then(() => fn(ac)).catch(() => {});
+      }
+
+      function playPageTransition() {
+        if (window.innerWidth < 768) return;
+        runWithCtx((ac) => {
+          const t = ac.currentTime;
+
+          const lowOsc = ac.createOscillator();
+          const lowGain = ac.createGain();
+          lowOsc.type = "sine";
+          lowOsc.frequency.setValueAtTime(220, t);
+          lowOsc.frequency.exponentialRampToValueAtTime(125, t + 0.17);
+          lowGain.gain.setValueAtTime(0.001, t);
+          lowGain.gain.linearRampToValueAtTime(0.11, t + 0.015);
+          lowGain.gain.exponentialRampToValueAtTime(0.0008, t + 0.19);
+          lowOsc.connect(lowGain);
+          lowGain.connect(ac.destination);
+          lowOsc.start(t);
+          lowOsc.stop(t + 0.2);
+
+          const chimeOsc = ac.createOscillator();
+          const chimeGain = ac.createGain();
+          chimeOsc.type = "triangle";
+          chimeOsc.frequency.setValueAtTime(480, t + 0.025);
+          chimeOsc.frequency.exponentialRampToValueAtTime(720, t + 0.14);
+          chimeGain.gain.setValueAtTime(0.0008, t + 0.025);
+          chimeGain.gain.linearRampToValueAtTime(0.065, t + 0.04);
+          chimeGain.gain.exponentialRampToValueAtTime(0.0006, t + 0.16);
+          chimeOsc.connect(chimeGain);
+          chimeGain.connect(ac.destination);
+          chimeOsc.start(t + 0.025);
+          chimeOsc.stop(t + 0.17);
+        });
+      }
+
+      function playActionConfirm(isEdit = false) {
+        runWithCtx((ac) => {
+          const t = ac.currentTime;
+          const notes = isEdit ? [523.25, 659.25] : [440, 587.33];
+
+          notes.forEach((freq, idx) => {
+            const start = t + idx * 0.065;
+            const osc = ac.createOscillator();
+            const gain = ac.createGain();
+            osc.type = "triangle";
+            osc.frequency.setValueAtTime(freq, start);
+            gain.gain.setValueAtTime(0.001, start);
+            gain.gain.linearRampToValueAtTime(0.15, start + 0.012);
+            gain.gain.exponentialRampToValueAtTime(0.0008, start + 0.12);
+            osc.connect(gain);
+            gain.connect(ac.destination);
+            osc.start(start);
+            osc.stop(start + 0.13);
+          });
+        });
+      }
+
+      function playSharpType(isBackspace = false) {
+        if (window.innerWidth < 768) return;
+        const now = performance.now();
+        if (now - lastTypeAt < 28) return;
+        lastTypeAt = now;
+
+        runWithCtx((ac) => {
+          const t = ac.currentTime;
+          const osc = ac.createOscillator();
+          const gain = ac.createGain();
+          osc.type = "square";
+          const startFreq = isBackspace ? 1180 : 1720;
+          const endFreq = isBackspace ? 410 : 560;
+          osc.frequency.setValueAtTime(startFreq, t);
+          osc.frequency.exponentialRampToValueAtTime(endFreq, t + 0.013);
+          gain.gain.setValueAtTime(0.001, t);
+          gain.gain.linearRampToValueAtTime(0.06, t + 0.002);
+          gain.gain.exponentialRampToValueAtTime(0.0005, t + 0.015);
+          osc.connect(gain);
+          gain.connect(ac.destination);
+          osc.start(t);
+          osc.stop(t + 0.017);
+        });
+      }
+
+      function playDeleteClick(isBulk = false) {
+        runWithCtx((ac) => {
+          const t = ac.currentTime;
+          const seq = isBulk ? [310, 220, 145] : [270, 165];
+          seq.forEach((freq, idx) => {
+            const st = t + idx * 0.055;
+            const osc = ac.createOscillator();
+            const gain = ac.createGain();
+            osc.type = "sawtooth";
+            osc.frequency.setValueAtTime(freq, st);
+            osc.frequency.exponentialRampToValueAtTime(Math.max(95, freq * 0.65), st + 0.09);
+            gain.gain.setValueAtTime(0.001, st);
+            gain.gain.linearRampToValueAtTime(0.09, st + 0.01);
+            gain.gain.exponentialRampToValueAtTime(0.0007, st + 0.1);
+            osc.connect(gain);
+            gain.connect(ac.destination);
+            osc.start(st);
+            osc.stop(st + 0.11);
+          });
+        });
+      }
+
+      function playTransferClick() {
+        runWithCtx((ac) => {
+          const t = ac.currentTime;
+          [493.88, 659.25, 880].forEach((freq, idx) => {
+            const st = t + idx * 0.05;
+            const osc = ac.createOscillator();
+            const gain = ac.createGain();
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(freq, st);
+            gain.gain.setValueAtTime(0.001, st);
+            gain.gain.linearRampToValueAtTime(0.11, st + 0.01);
+            gain.gain.exponentialRampToValueAtTime(0.0007, st + 0.11);
+            osc.connect(gain);
+            gain.connect(ac.destination);
+            osc.start(st);
+            osc.stop(st + 0.12);
+          });
+        });
+      }
+
+      function playMobileTabClick() {
+        runWithCtx((ac) => {
+          const t = ac.currentTime;
+          const osc = ac.createOscillator();
+          const gain = ac.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(540, t);
+          osc.frequency.exponentialRampToValueAtTime(760, t + 0.07);
+          gain.gain.setValueAtTime(0.001, t);
+          gain.gain.linearRampToValueAtTime(0.08, t + 0.008);
+          gain.gain.exponentialRampToValueAtTime(0.0006, t + 0.085);
+          osc.connect(gain);
+          gain.connect(ac.destination);
+          osc.start(t);
+          osc.stop(t + 0.09);
+        });
+      }
+
+      function playToggleClick(checked = true) {
+        runWithCtx((ac) => {
+          const t = ac.currentTime;
+          const osc = ac.createOscillator();
+          const gain = ac.createGain();
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(checked ? 620 : 450, t);
+          osc.frequency.exponentialRampToValueAtTime(checked ? 820 : 340, t + 0.055);
+          gain.gain.setValueAtTime(0.001, t);
+          gain.gain.linearRampToValueAtTime(0.08, t + 0.007);
+          gain.gain.exponentialRampToValueAtTime(0.0006, t + 0.065);
+          osc.connect(gain);
+          gain.connect(ac.destination);
+          osc.start(t);
+          osc.stop(t + 0.07);
+        });
+      }
+
+      function playModalClick(open = true) {
+        runWithCtx((ac) => {
+          const t = ac.currentTime;
+          const osc = ac.createOscillator();
+          const gain = ac.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(open ? 390 : 520, t);
+          osc.frequency.exponentialRampToValueAtTime(open ? 590 : 320, t + 0.075);
+          gain.gain.setValueAtTime(0.001, t);
+          gain.gain.linearRampToValueAtTime(0.075, t + 0.008);
+          gain.gain.exponentialRampToValueAtTime(0.0006, t + 0.085);
+          osc.connect(gain);
+          gain.connect(ac.destination);
+          osc.start(t);
+          osc.stop(t + 0.09);
+        });
+      }
+
+      function playButtonTap() {
+        runWithCtx((ac) => {
+          const t = ac.currentTime;
+          const osc = ac.createOscillator();
+          const gain = ac.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(700, t);
+          osc.frequency.exponentialRampToValueAtTime(490, t + 0.045);
+          gain.gain.setValueAtTime(0.001, t);
+          gain.gain.linearRampToValueAtTime(0.065, t + 0.006);
+          gain.gain.exponentialRampToValueAtTime(0.0005, t + 0.05);
+          osc.connect(gain);
+          gain.connect(ac.destination);
+          osc.start(t);
+          osc.stop(t + 0.055);
+        });
+      }
+
+      return {
+        playPageTransition,
+        playActionConfirm,
+        playSharpType,
+        playDeleteClick,
+        playTransferClick,
+        playMobileTabClick,
+        playToggleClick,
+        playModalClick,
+        playButtonTap
+      };
+    })();
+
+    document.addEventListener("keydown", (e) => {
+      if (window.innerWidth < 768) return;
+      const field = e.target.closest("input[type='text'], input[type='number'], textarea");
+      if (!field) return;
+      if (e.ctrlKey || e.altKey || e.metaKey) return;
+      const printableOrBackspace = e.key === "Backspace" || e.key === "Delete" || e.key.length === 1;
+      if (printableOrBackspace) {
+        SoundEngine.playSharpType(e.key === "Backspace" || e.key === "Delete");
+      }
+    });
+
+    document.addEventListener("click", (e) => {
+      const target = e.target.closest("button, a, label[for], select");
+      if (!target || target.disabled) return;
+      if (target.dataset.customSound === "true") return;
+      SoundEngine.playButtonTap();
+    }, { capture: true });
+
+    function setSyncBadge(state) {
+      const pairs = [
+        { dot: document.getElementById("sync-dot"), text: document.getElementById("sync-text") },
+        { dot: document.getElementById("sync-dot-mobile"), text: document.getElementById("sync-text-mobile") }
+      ];
+      pairs.forEach(({ dot, text }) => {
+        if (!dot || !text) return;
+        if (state === "cloud") {
+          dot.className = "w-2 h-2 rounded-full bg-emerald-500";
+          text.textContent = "متصل Firebase";
+        } else if (state === "syncing") {
+          dot.className = "w-2 h-2 rounded-full bg-amber-500";
+          text.textContent = "مزامنة...";
+        } else {
+          dot.className = "w-2 h-2 rounded-full bg-sky-500";
+          text.textContent = "حفظ محلي";
+        }
+      });
+    }
+
+    function saveLocalOnly() {
+      records = deduplicateById(records);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+      localStorage.setItem(ACTIVITY_KEY, JSON.stringify(activityStore));
+    }
+
+    function syncUpsertBackground(rec) {
+      saveLocalOnly();
+      setSyncBadge("syncing");
+      setDoc(doc(colRef, rec.id), rec, { merge: false })
+        .then(() => { setSyncBadge("cloud"); })
+        .catch(() => { setSyncBadge("local"); });
+    }
+
+    function syncDeleteBackground(id) {
+      recentlyDeletedIds.add(id);
+      saveLocalOnly();
+      setSyncBadge("syncing");
+      deleteDoc(doc(colRef, id))
+        .then(() => { setSyncBadge("cloud"); })
+        .catch(() => { setSyncBadge("local"); });
+    }
+
+    function isEditModalOpen() {
+      const modal = document.getElementById("edit-modal");
+      return modal && !modal.classList.contains("hidden");
+    }
+
+    function startCloudListener() {
+      try {
+        onSnapshot(colRef, (snapshot) => {
+          const cloudList = [];
+          snapshot.forEach(d => {
+            const data = d.data();
+            if (data && !recentlyDeletedIds.has(data.id)) {
+              cloudList.push({
+                ...data,
+                date: toEnDigits(data.date || ""),
+                qty: Number(toEnDigits(data.qty)) || 0,
+                cost: Number(toEnDigits(data.cost)) || 0,
+                isStaffEntry: Boolean(data.isStaffEntry),
+                isPendingStaffReview: Boolean(data.isPendingStaffReview),
+                isPendingDailyReview: Boolean(data.isPendingDailyReview),
+                attachments: Array.isArray(data.attachments) ? data.attachments : []
+              });
+            }
+          });
+          const mergedMap = new Map();
+          cloudList.forEach(item => {
+            if (item && item.id) mergedMap.set(item.id, item);
+          });
+          records.forEach(localItem => {
+            if (localItem && localItem.id && !recentlyDeletedIds.has(localItem.id) && !mergedMap.has(localItem.id)) {
+              mergedMap.set(localItem.id, localItem);
+            }
+          });
+
+          records = [...mergedMap.values()].sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+          setSyncBadge("cloud");
+          if (!isEditModalOpen()) {
+            renderAllLists();
+          }
+        }, () => {
+          setSyncBadge("local");
+        });
+      } catch (_) {
+        setSyncBadge("local");
+      }
+    }
+
+    function showSavedNotice(message = "أُضيف السجل إلى القائمة") {
+      const toast = document.getElementById("saved-check-toast");
+      const msgEl = document.getElementById("saved-toast-text");
+      if (!toast) return;
+      if (msgEl) msgEl.textContent = toEnDigits(message);
+      if (toastTimer) clearTimeout(toastTimer);
+      toast.classList.remove("hidden", "notice-anim");
+      void toast.offsetWidth;
+      toast.classList.add("notice-anim");
+      toastTimer = setTimeout(() => {
+        toast.classList.add("hidden");
+        toast.classList.remove("notice-anim");
+      }, 1900);
+    }
+
+    function markDailyReportDirty(recDate) {
+      const today = getTodayISO();
+      if (toEnDigits(recDate) === today && localStorage.getItem(DAILY_SAVED_KEY) === today) {
+        localStorage.removeItem(DAILY_SAVED_KEY);
+      }
+    }
+
+    let deferredPrompt = null;
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      ["install-pwa-btn", "install-pwa-btn-mobile"].forEach(id => {
+        const btn = document.getElementById(id);
+        if (btn) {
+          btn.classList.remove("hidden");
+          btn.classList.add("flex");
+        }
+      });
+    });
+
+    async function triggerInstallPrompt() {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      await deferredPrompt.userChoice;
+      deferredPrompt = null;
+      ["install-pwa-btn", "install-pwa-btn-mobile"].forEach(id => {
+        const btn = document.getElementById(id);
+        if (btn) btn.classList.add("hidden");
+      });
+    }
+
+    document.getElementById("install-pwa-btn").addEventListener("click", triggerInstallPrompt);
+    document.getElementById("install-pwa-btn-mobile").addEventListener("click", triggerInstallPrompt);
+
+    /* ==================== أنيميشن ماوس ناعم وراقٍ للابتوب والكمبيوتر ==================== */
+    const LaptopLuxuryFX = (() => {
+      const bgCanvas = document.getElementById("laptop-ambient-canvas");
+      const curtainCanvas = document.getElementById("pixel-curtain-overlay");
+      if (!bgCanvas || !curtainCanvas) return { playCurtain() {} };
+
+      const bgCtx = bgCanvas.getContext("2d");
+      const curCtx = curtainCanvas.getContext("2d");
+
+      const TILES = [
+        [30, 64, 175],
+        [37, 99, 235],
+        [2, 132, 199],
+        [14, 165, 233],
+        [56, 189, 248]
+      ];
+
+      let targetMouse = { x: -9999, y: -9999 };
+      let smoothMouse = { x: -9999, y: -9999 };
+      let bgRaf = null;
+      let curRaf = null;
+      let curtainStart = 0;
+      const CURTAIN_DURATION = 420;
+
+      function resizeAll() {
+        if (window.innerWidth < 768) {
+          if (bgRaf) { cancelAnimationFrame(bgRaf); bgRaf = null; }
+          if (curRaf) { cancelAnimationFrame(curRaf); curRaf = null; }
+          bgCtx.clearRect(0, 0, bgCanvas.width, bgCanvas.height);
+          curCtx.clearRect(0, 0, curtainCanvas.width, curtainCanvas.height);
+          return;
+        }
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        [bgCanvas, curtainCanvas].forEach(c => {
+          c.width = Math.floor(window.innerWidth * dpr);
+          c.height = Math.floor(window.innerHeight * dpr);
+          c.getContext("2d").setTransform(dpr, 0, 0, dpr, 0, 0);
+        });
+        if (!bgRaf) bgRaf = requestAnimationFrame(renderAmbientGlow);
+      }
+
+      window.addEventListener("mousemove", (e) => {
+        if (window.innerWidth < 768) return;
+        targetMouse.x = e.clientX;
+        targetMouse.y = e.clientY;
+        if (smoothMouse.x < -5000) {
+          smoothMouse.x = targetMouse.x;
+          smoothMouse.y = targetMouse.y;
+        }
+      }, { passive: true });
+
+      window.addEventListener("mouseleave", () => {
+        targetMouse.x = -9999;
+        targetMouse.y = -9999;
+      });
+
+      window.addEventListener("resize", resizeAll);
+
+      function renderAmbientGlow() {
+        if (window.innerWidth < 768) {
+          bgRaf = null;
+          return;
+        }
+        const w = window.innerWidth;
+        const h = window.innerHeight;
+        bgCtx.clearRect(0, 0, w, h);
+
+        if (targetMouse.x > -5000 && smoothMouse.x > -5000) {
+          smoothMouse.x += (targetMouse.x - smoothMouse.x) * 0.08;
+          smoothMouse.y += (targetMouse.y - smoothMouse.y) * 0.08;
+
+          const outerGrad = bgCtx.createRadialGradient(
+            smoothMouse.x, smoothMouse.y, 8,
+            smoothMouse.x, smoothMouse.y, 240
+          );
+          outerGrad.addColorStop(0, "rgba(37, 99, 235, 0.13)");
+          outerGrad.addColorStop(0.45, "rgba(14, 165, 233, 0.06)");
+          outerGrad.addColorStop(1, "rgba(37, 99, 235, 0)");
+
+          bgCtx.fillStyle = outerGrad;
+          bgCtx.fillRect(0, 0, w, h);
+        }
+
+        bgRaf = requestAnimationFrame(renderAmbientGlow);
+      }
+
+      function renderCurtain(now) {
+        if (window.innerWidth < 768) {
+          curRaf = null;
+          return;
+        }
+        const elapsed = now - curtainStart;
+        const t = Math.min(1, elapsed / CURTAIN_DURATION);
+        const w = window.innerWidth;
+        const h = window.innerHeight;
+        curCtx.clearRect(0, 0, w, h);
+
+        const cols = 18;
+        const rows = 10;
+        const tileW = Math.ceil(w / cols);
+        const tileH = Math.ceil(h / rows);
+
+        for (let r = 0; r < rows; r++) {
+          for (let c = 0; c < cols; c++) {
+            const colNorm = (cols - 1 - c) / cols;
+            const rowWave = (r % 2) * 0.04;
+            const localT = t - colNorm * 0.42 - rowWave;
+
+            if (localT > 0 && localT < 0.58) {
+              const bell = Math.sin((localT / 0.58) * Math.PI);
+              const rgb = TILES[(c + r) % TILES.length];
+              const scale = 0.5 + bell * 0.5;
+              const drawW = tileW * scale;
+              const drawH = tileH * scale;
+              const dx = c * tileW + (tileW - drawW) * 0.5;
+              const dy = r * tileH + (tileH - drawH) * 0.5;
+
+              curCtx.fillStyle = `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, ${(bell * 0.24).toFixed(3)})`;
+              curCtx.fillRect(Math.round(dx), Math.round(dy), Math.round(drawW - 2), Math.round(drawH - 2));
+            }
+          }
+        }
+
+        if (t < 1) {
+          curRaf = requestAnimationFrame(renderCurtain);
+        } else {
+          curCtx.clearRect(0, 0, w, h);
+          curRaf = null;
+        }
+      }
+
+      function playCurtain() {
+        if (window.innerWidth < 768) return;
+        curtainStart = performance.now();
+        if (!curRaf) {
+          curRaf = requestAnimationFrame(renderCurtain);
+        }
+      }
+
+      resizeAll();
+      return { playCurtain };
+    })();
+
+    window.syncMonthPicker = function (val) {
+      const cleanVal = toEnDigits(val);
+      const frontPicker = document.getElementById("front-month-picker");
+      const reportPicker = document.getElementById("report-month-picker");
+      if (frontPicker && frontPicker.value !== cleanVal) frontPicker.value = cleanVal;
+      if (reportPicker && reportPicker.value !== cleanVal) reportPicker.value = cleanVal;
+    };
+
+    function initApp() {
+      const today = getTodayISO();
+      const currentMonth = today.slice(0, 7);
+      document.getElementById("f-date").value = today;
+      document.getElementById("s-date").value = today;
+      document.getElementById("front-month-picker").value = currentMonth;
+      document.getElementById("report-month-picker").value = currentMonth;
+
+      startCloudListener();
+
+      renderAllLists();
+      renderActivity();
+      lucide.createIcons();
+    }
+
+    function addActivity(section, action) {
+      activityStore.items.unshift({
+        section: section || "السجلات",
+        action: toEnDigits(action || ""),
+        datetime: formatDateAndTime(Date.now())
+      });
+      localStorage.setItem(ACTIVITY_KEY, JSON.stringify(activityStore));
+    }
+
+    function setMobileDrawerState(open) {
+      mobileMenuOpen = open;
+      const drawer = document.getElementById("mobile-nav-drawer");
+      const icon = document.getElementById("mobile-menu-icon");
+      if (!drawer) return;
+
+      SoundEngine.playModalClick(open);
+      if (open) {
+        drawer.classList.remove("hidden", "mobile-menu-anim");
+        void drawer.offsetWidth;
+        drawer.classList.add("mobile-menu-anim");
+        if (icon) icon.setAttribute("data-lucide", "x");
+      } else {
+        drawer.classList.add("hidden");
+        if (icon) icon.setAttribute("data-lucide", "menu");
+      }
+      lucide.createIcons();
+    }
+
+    window.toggleMobileMenu = function (e) {
+      if (e) e.stopPropagation();
+      setMobileDrawerState(!mobileMenuOpen);
+    };
+
+    document.addEventListener("click", (e) => {
+      if (!mobileMenuOpen) return;
+      const drawer = document.getElementById("mobile-nav-drawer");
+      const btn = document.getElementById("mobile-menu-btn");
+      if (drawer && !drawer.contains(e.target) && btn && !btn.contains(e.target)) {
+        setMobileDrawerState(false);
+      }
+    });
+
+    window.selectMobileTab = function (tab) {
+      setMobileDrawerState(false);
+      switchTab(tab);
+    };
+
+    const ALL_TABS = ["dashboard", "add", "staff", "reports", "activity"];
+
+    window.switchTab = function (tab) {
+      const isMobile = window.innerWidth < 768;
+
+      if (!isMobile) {
+        LaptopLuxuryFX.playCurtain();
+        SoundEngine.playPageTransition();
+      } else {
+        SoundEngine.playMobileTabClick();
+      }
+
+      ALL_TABS.forEach(t => {
+        const view = document.getElementById(`view-${t}`);
+        view.classList.add("hidden");
+        view.classList.remove("tab-anim");
+
+        const btn = document.getElementById(`tab-${t}`);
+        if (btn) {
+          btn.classList.remove("nav-btn-active", "font-extrabold");
+          btn.classList.add("text-slate-700", "font-bold");
+        }
+
+        const mBtn = document.getElementById(`m-tab-${t}`);
+        if (mBtn) {
+          mBtn.classList.remove("bg-blue-600", "text-white");
+          mBtn.classList.add("text-slate-700", "hover:bg-blue-50");
+        }
+      });
+
+      const activeView = document.getElementById(`view-${tab}`);
+      activeView.classList.remove("hidden");
+      if (!isMobile) {
+        void activeView.offsetWidth;
+      }
+      activeView.classList.add("tab-anim");
+
+      if (tab === "add") {
+        renderDailyReviewList();
+      } else if (tab === "staff") {
+        renderStaffList();
+      } else if (tab === "activity") {
+        renderActivity();
+      }
+
+      const activeBtn = document.getElementById(`tab-${tab}`);
+      if (activeBtn) {
+        activeBtn.classList.add("nav-btn-active", "font-extrabold");
+        activeBtn.classList.remove("text-slate-700", "font-bold");
+      }
+
+      const activeMobileBtn = document.getElementById(`m-tab-${tab}`);
+      if (activeMobileBtn) {
+        activeMobileBtn.classList.add("bg-blue-600", "text-white");
+        activeMobileBtn.classList.remove("text-slate-700", "hover:bg-blue-50");
+      }
+
+      window.scrollTo({ top: 0, behavior: isMobile ? "auto" : "smooth" });
+      lucide.createIcons();
+    };
+
+    window.handleFilePreview = function (input, target = "add") {
+      const isStaff = target === "staff";
+      const preview = document.getElementById(isStaff ? "staff-file-preview-list" : "file-preview-list");
+      if (isStaff) staffTempAttachments = [];
+      else tempAttachments = [];
+      preview.innerHTML = "";
+
+      Array.from(input.files).forEach(file => {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const item = { name: file.name, type: file.type, data: e.target.result };
+          if (isStaff) staffTempAttachments.push(item);
+          else tempAttachments.push(item);
+
+          const badge = document.createElement("div");
+          badge.className = "px-2.5 py-1 rounded-xl bg-slate-100 border border-slate-300 text-[11px] font-bold flex items-center gap-1.5";
+          badge.innerHTML = `<i data-lucide="paperclip" class="w-3 h-3 text-amber-600"></i><span>${file.name}</span>`;
+          preview.appendChild(badge);
+          lucide.createIcons();
+        };
+        reader.readAsDataURL(file);
+      });
+    };
+
+    window.resetAllFields = function () {
+      document.getElementById("maintenance-form").reset();
+      document.getElementById("f-date").value = getTodayISO();
+      document.getElementById("f-qty").value = 1;
+      document.getElementById("f-cost").value = "";
+      document.getElementById("file-preview-list").innerHTML = "";
+      tempAttachments = [];
+    };
+
+    window.resetStaffFields = function () {
+      document.getElementById("staff-maintenance-form").reset();
+      document.getElementById("s-date").value = getTodayISO();
+      document.getElementById("s-qty").value = 1;
+      document.getElementById("s-cost").value = "";
+      document.getElementById("staff-file-preview-list").innerHTML = "";
+      staffTempAttachments = [];
+    };
+
+    function createRecordEntry({ chosenDate, trader, client, device, qty, cost, parts, status, isStaffEntry, attachments = [] }) {
+      const nowMs = Date.now();
+      const uniqueId = "rec-" + nowMs + "-" + Math.random().toString(36).slice(2, 8);
+      const pendingStaffReview = Boolean(isStaffEntry);
+      const pendingDailyReview = !Boolean(isStaffEntry);
+
+      const newRec = {
+        id: uniqueId,
+        createdAt: nowMs,
+        date: toEnDigits(chosenDate),
+        trader,
+        client,
+        device,
+        qty: Number(toEnDigits(qty)) || 0,
+        cost: Number(toEnDigits(cost)) || 0,
+        parts,
+        status,
+        isStaffEntry: Boolean(isStaffEntry),
+        isPendingStaffReview: pendingStaffReview,
+        isPendingDailyReview: pendingDailyReview,
+        attachments
+      };
+
+      records = deduplicateById([newRec, ...records]);
+      addActivity(
+        pendingStaffReview ? "قائمة الموظف" : "تسجيل صيانة",
+        `إضافة سجل (${newRec.device || "بدون صنف"}) بتاريخ ${formatDisplayDate(newRec.date)}${newRec.client ? " - العميل: " + newRec.client : ""}${newRec.trader ? " - التاجر: " + newRec.trader : ""}`
+      );
+      syncUpsertBackground(newRec);
+      markDailyReportDirty(newRec.date);
+
+      renderAllLists();
+      renderActivity();
+      SoundEngine.playActionConfirm(false);
+      showSavedNotice("أُضيف السجل إلى القائمة");
+    }
+
+    document.getElementById("maintenance-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+
+      if (isSubmittingRecord) return;
+
+      const chosenDate = toEnDigits(document.getElementById("f-date").value) || getTodayISO();
+      const trader = document.getElementById("f-trader").value.trim();
+      const client = document.getElementById("f-client").value.trim();
+      const device = document.getElementById("f-device").value.trim();
+      const rawQty = toEnDigits(document.getElementById("f-qty").value).trim();
+      const rawCost = toEnDigits(document.getElementById("f-cost").value).trim();
+      const qty = rawQty === "" ? 0 : (Number(rawQty) || 0);
+      const cost = rawCost === "" ? 0 : (Number(rawCost) || 0);
+      const parts = document.getElementById("f-parts").value.trim();
+      const status = document.getElementById("f-status").value;
+
+      const fingerprint = `std|${chosenDate}|${trader}|${client}|${device}|${qty}|${cost}|${parts}|${status}`;
+      const nowMs = Date.now();
+      if (fingerprint === lastSubmitFingerprint && (nowMs - lastSubmitTimestamp) < 2500) {
+        return;
+      }
+
+      isSubmittingRecord = true;
+      lastSubmitFingerprint = fingerprint;
+      lastSubmitTimestamp = nowMs;
+
+      const saveBtn = document.getElementById("save-record-btn");
+      if (saveBtn) saveBtn.disabled = true;
+
+      createRecordEntry({
+        chosenDate,
+        trader,
+        client,
+        device,
+        qty,
+        cost,
+        parts,
+        status,
+        isStaffEntry: false,
+        attachments: [...tempAttachments]
+      });
+
+      document.getElementById("f-qty").value = 1;
+      document.getElementById("f-cost").value = "";
+      document.getElementById("f-parts").value = "";
+      document.getElementById("file-preview-list").innerHTML = "";
+      document.getElementById("f-files").value = "";
+      tempAttachments = [];
+
+      setTimeout(() => {
+        isSubmittingRecord = false;
+        if (saveBtn) saveBtn.disabled = false;
+      }, 450);
+    });
+
+    document.getElementById("staff-maintenance-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+
+      if (isSubmittingRecord) return;
+
+      const chosenDate = toEnDigits(document.getElementById("s-date").value) || getTodayISO();
+      const trader = document.getElementById("s-trader").value.trim();
+      const client = document.getElementById("s-client").value.trim();
+      const device = document.getElementById("s-device").value.trim();
+      const rawQty = toEnDigits(document.getElementById("s-qty").value).trim();
+      const rawCost = toEnDigits(document.getElementById("s-cost").value).trim();
+      const qty = rawQty === "" ? 0 : (Number(rawQty) || 0);
+      const cost = rawCost === "" ? 0 : (Number(rawCost) || 0);
+      const parts = document.getElementById("s-parts").value.trim();
+      const status = document.getElementById("s-status").value;
+
+      const fingerprint = `staff|${chosenDate}|${trader}|${client}|${device}|${qty}|${cost}|${parts}|${status}`;
+      const nowMs = Date.now();
+      if (fingerprint === lastSubmitFingerprint && (nowMs - lastSubmitTimestamp) < 2500) {
+        return;
+      }
+
+      isSubmittingRecord = true;
+      lastSubmitFingerprint = fingerprint;
+      lastSubmitTimestamp = nowMs;
+
+      const saveBtn = document.getElementById("save-staff-record-btn");
+      if (saveBtn) saveBtn.disabled = true;
+
+      createRecordEntry({
+        chosenDate,
+        trader,
+        client,
+        device,
+        qty,
+        cost,
+        parts,
+        status,
+        isStaffEntry: true,
+        attachments: [...staffTempAttachments]
+      });
+
+      document.getElementById("s-trader").value = "";
+      document.getElementById("s-client").value = "";
+      document.getElementById("s-device").value = "";
+      document.getElementById("s-qty").value = 1;
+      document.getElementById("s-cost").value = "";
+      document.getElementById("s-parts").value = "";
+      document.getElementById("staff-file-preview-list").innerHTML = "";
+      document.getElementById("s-files").value = "";
+      staffTempAttachments = [];
+
+      setTimeout(() => {
+        isSubmittingRecord = false;
+        if (saveBtn) saveBtn.disabled = false;
+      }, 450);
+    });
+
+    const STATUS_CYCLE = ["تم الإصلاح", "قيد الإصلاح", "في انتظار قطع غيار"];
+    window.cycleStatus = function (event, id) {
+      if (event) event.stopPropagation();
+      const rec = records.find(r => r.id === id);
+      if (!rec) return;
+      const nextIdx = (STATUS_CYCLE.indexOf(rec.status) + 1) % STATUS_CYCLE.length;
+      rec.status = STATUS_CYCLE[nextIdx];
+      const sec = rec.isPendingStaffReview ? "قائمة الموظف" : (rec.isPendingDailyReview ? "تسجيل صيانة" : "السجلات");
+      addActivity(sec, `تغيير حالة (${rec.device || "سجل"}) بتاريخ ${formatDisplayDate(rec.date)} إلى: ${rec.status}`);
+      syncUpsertBackground(rec);
+      SoundEngine.playToggleClick(true);
+      renderAllLists();
+      renderActivity();
+    };
+
+    window.openRecordEditorFromCell = function (event, id) {
+      if (event && event.target.closest("button, input, a, label")) return;
+
+      const rec = records.find(r => r.id === id);
+      if (!rec) return;
+
+      const numericCost = Number(toEnDigits(rec.cost));
+      const costInputVal = (!numericCost || numericCost === 0) ? "" : toEnDigits(numericCost);
+
+      document.getElementById("edit-id").value = rec.id;
+      document.getElementById("edit-date").value = toEnDigits(rec.date || getTodayISO());
+      document.getElementById("edit-trader").value = rec.trader || "";
+      document.getElementById("edit-client").value = rec.client || "";
+      document.getElementById("edit-device").value = rec.device || "";
+      document.getElementById("edit-qty").value = toEnDigits(Number(toEnDigits(rec.qty)) || 0);
+      document.getElementById("edit-cost").value = costInputVal;
+      document.getElementById("edit-parts").value = rec.parts || "";
+      document.getElementById("edit-status").value = rec.status || "تم الإصلاح";
+
+      const isStaffReview = Boolean(rec.isPendingStaffReview);
+      const isDailyReview = Boolean(rec.isPendingDailyReview);
+      const showMoveBtn = isStaffReview || isDailyReview;
+      const moveBtn = document.getElementById("move-to-main-btn");
+
+      document.getElementById("edit-modal-title").textContent = "تعديل سجل صيانة";
+      document.getElementById("edit-submit-btn").innerHTML = `<i data-lucide="save" class="w-4 h-4 text-amber-400"></i><span>حفظ</span>`;
+
+      if (moveBtn) {
+        if (showMoveBtn) moveBtn.classList.remove("hidden");
+        else moveBtn.classList.add("hidden");
+      }
+
+      SoundEngine.playModalClick(true);
+      const modal = document.getElementById("edit-modal");
+      modal.scrollTop = 0;
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+      lucide.createIcons();
+    };
+
+    window.closeEditModal = function () {
+      const modal = document.getElementById("edit-modal");
+      if (!modal.classList.contains("hidden")) {
+        SoundEngine.playModalClick(false);
+      }
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    };
+
+    function applyModalChanges(rec, moveToMainRequested) {
+      const wasPendingStaff = Boolean(rec.isPendingStaffReview);
+      const wasPendingDaily = Boolean(rec.isPendingDailyReview);
+      const sourceSection = wasPendingStaff ? "قائمة الموظف" : (wasPendingDaily ? "تسجيل صيانة" : "السجلات");
+      const oldDate = toEnDigits(rec.date);
+      const newDate = toEnDigits(document.getElementById("edit-date").value) || getTodayISO();
+      const rawQty = toEnDigits(document.getElementById("edit-qty").value).trim();
+      const rawCost = toEnDigits(document.getElementById("edit-cost").value).trim();
+      const chosenStatus = document.getElementById("edit-status").value;
+
+      rec.date = newDate;
+      rec.trader = document.getElementById("edit-trader").value.trim();
+      rec.client = document.getElementById("edit-client").value.trim();
+      rec.device = document.getElementById("edit-device").value.trim();
+      rec.qty = rawQty === "" ? 0 : (Number(rawQty) || 0);
+      rec.cost = rawCost === "" ? 0 : (Number(rawCost) || 0);
+      rec.parts = document.getElementById("edit-parts").value.trim();
+      rec.status = chosenStatus;
+
+      let toastMsg = "تم حفظ التعديل";
+
+      if (wasPendingStaff || wasPendingDaily) {
+        if (moveToMainRequested) {
+          rec.isPendingStaffReview = false;
+          rec.isPendingDailyReview = false;
+          rec.isStaffEntry = false;
+          rec.movedAt = Date.now();
+          addActivity("السجلات", `نقل سجل (${rec.device || "بدون صنف"}) بتاريخ ${formatDisplayDate(newDate)} من ${sourceSection} إلى السجلات الرئيسية`);
+          toastMsg = "تم النقل إلى السجل الرئيسي";
+        } else {
+          addActivity(sourceSection, `تعديل سجل (${rec.device || "بدون صنف"}) بتاريخ ${formatDisplayDate(newDate)}`);
+          toastMsg = "تم الحفظ";
+        }
+      } else {
+        addActivity("السجلات", `تعديل سجل (${rec.device || "بدون صنف"}) بتاريخ ${formatDisplayDate(newDate)}`);
+      }
+
+      syncUpsertBackground(rec);
+      markDailyReportDirty(oldDate);
+      markDailyReportDirty(newDate);
+
+      closeEditModal();
+      renderAllLists();
+      renderActivity();
+
+      if (moveToMainRequested) {
+        SoundEngine.playTransferClick();
+      } else {
+        SoundEngine.playActionConfirm(true);
+      }
+      showSavedNotice(toastMsg);
+    }
+
+    document.getElementById("edit-record-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const id = document.getElementById("edit-id").value;
+      const rec = records.find(r => r.id === id);
+      if (!rec) return;
+      applyModalChanges(rec, false);
+    });
+
+    window.saveAndMoveStaffToMain = function () {
+      const id = document.getElementById("edit-id").value;
+      const rec = records.find(r => r.id === id);
+      if (!rec) return;
+      applyModalChanges(rec, true);
+    };
+
+    function getStatusBadgeClass(status) {
+      if (status === "تم الإصلاح") return "bg-emerald-100 text-emerald-800 border-emerald-300";
+      if (status === "قيد الإصلاح") return "bg-amber-100 text-amber-800 border-amber-300";
+      return "bg-rose-100 text-rose-800 border-rose-300";
+    }
+
+    window.handleLiveSearch = function () {
+      const val = document.getElementById("search-input").value;
+      const clearBtn = document.getElementById("clear-search-btn");
+      if (val.length > 0) clearBtn.classList.remove("hidden");
+      else clearBtn.classList.add("hidden");
+      renderDashboard();
+    };
+
+    window.clearSearchInput = function () {
+      document.getElementById("search-input").value = "";
+      document.getElementById("clear-search-btn").classList.add("hidden");
+      renderDashboard();
+    };
+
+    function getApprovedMainRecords() {
+      return deduplicateById(records).filter(r => !r.isPendingStaffReview && !r.isPendingDailyReview);
+    }
+
+    function getDailyReviewRecords() {
+      return deduplicateById(records).filter(r => r.isPendingDailyReview && !r.isPendingStaffReview);
+    }
+
+    function getStaffRecordsBase() {
+      return deduplicateById(records).filter(r => r.isPendingStaffReview);
+    }
+
+    function getFilteredRecords() {
+      const normQuery = normalizeArabic(document.getElementById("search-input").value);
+
+      return getApprovedMainRecords().filter(r => {
+        if (!normQuery) return true;
+
+        const fields = [r.client, r.trader, r.device, r.parts].filter(Boolean);
+        return fields.some(f => {
+          const normField = normalizeArabic(f);
+          if (normField.startsWith(normQuery) || normField.includes(normQuery)) return true;
+          return normField.split(" ").some(w => w.startsWith(normQuery));
+        });
+      });
+    }
+
+    function renderDashboard() {
+      const filtered = getFilteredRecords();
+      const tbody = document.getElementById("records-tbody");
+      const empty = document.getElementById("empty-state");
+
+      const totalCount = filtered.length;
+      const totalQty = filtered.reduce((s, r) => s + (Number(toEnDigits(r.qty)) || 0), 0);
+      const totalFixedQty = filtered
+        .filter(r => r.status === "تم الإصلاح")
+        .reduce((s, r) => s + (Number(toEnDigits(r.qty)) || 0), 0);
+      const totalCost = filtered.reduce((s, r) => s + (Number(toEnDigits(r.cost)) || 0), 0);
+
+      document.getElementById("kpi-count").textContent = toEnDigits(totalCount);
+      document.getElementById("kpi-qty").textContent = toEnDigits(totalQty);
+      document.getElementById("kpi-fixed").textContent = toEnDigits(totalFixedQty);
+      document.getElementById("kpi-cost").textContent = toEnDigits(totalCost);
+
+      tbody.innerHTML = "";
+      if (filtered.length === 0) {
+        empty.classList.remove("hidden");
+        updateBulkDeleteUI();
+        return;
+      }
+      empty.classList.add("hidden");
+
+      const fragment = document.createDocumentFragment();
+      filtered.forEach((rec, index) => {
+        const tr = document.createElement("tr");
+        tr.className = "record-row";
+        const isChecked = selectedIds.has(rec.id) ? "checked" : "";
+        const attCount = rec.attachments ? rec.attachments.length : 0;
+
+        tr.innerHTML = `
+          <td class="p-2 md:p-3">
+            <input type="checkbox" ${isChecked} onchange="toggleRowSelect('${rec.id}', this.checked)" class="w-3.5 h-3.5 md:w-4 md:h-4 accent-red-600 rounded cursor-pointer">
+          </td>
+          <td onclick="openRecordEditorFromCell(event, '${rec.id}')" class="p-2 md:p-3 text-center font-bold text-slate-600 tabular-nums whitespace-nowrap">
+            <span class="cell-chip-anim px-1.5 py-0.5 rounded-md bg-slate-100/90">${toEnDigits(index + 1)}</span>
+          </td>
+          <td onclick="openRecordEditorFromCell(event, '${rec.id}')" class="p-2 md:p-3 font-bold whitespace-nowrap text-slate-700 tabular-nums">
+            <span class="cell-chip-anim px-2 py-0.5 rounded-md bg-slate-100/80">${formatDisplayDate(rec.date)}</span>
+          </td>
+          <td onclick="openRecordEditorFromCell(event, '${rec.id}')" class="p-2 md:p-3 font-extrabold text-amber-800 whitespace-nowrap">
+            <span class="cell-chip-anim px-2 py-0.5 rounded-md bg-amber-50/90">${rec.trader || ""}</span>
+          </td>
+          <td onclick="openRecordEditorFromCell(event, '${rec.id}')" class="p-2 md:p-3 font-bold text-sky-900 whitespace-nowrap">
+            <span class="cell-chip-anim px-2 py-0.5 rounded-md bg-sky-50/90">${rec.client || ""}</span>
+          </td>
+          <td onclick="openRecordEditorFromCell(event, '${rec.id}')" class="p-2 md:p-3 font-extrabold text-slate-900 whitespace-nowrap">
+            <span class="cell-chip-anim px-2 py-0.5 rounded-md bg-blue-50/70">${rec.device || "-"}</span>
+          </td>
+          <td onclick="openRecordEditorFromCell(event, '${rec.id}')" class="p-2 md:p-3 text-center font-black text-slate-800 tabular-nums">
+            <span class="cell-chip-anim px-2 py-0.5 rounded-md bg-amber-50 text-amber-900 border border-amber-200/70">${toEnDigits(rec.qty)}</span>
+          </td>
+          <td onclick="openRecordEditorFromCell(event, '${rec.id}')" class="p-2 md:p-3 text-slate-600 max-w-xs parts-col" title="${(rec.parts || "").replace(/"/g, '&quot;')}">${rec.parts || ""}</td>
+          <td onclick="openRecordEditorFromCell(event, '${rec.id}')" class="p-2 md:p-3 text-center font-extrabold text-slate-900 tabular-nums">
+            <span class="cell-chip-anim px-2 py-0.5 rounded-md bg-purple-50 text-purple-900 border border-purple-200/70">${toEnDigits(rec.cost)}</span>
+          </td>
+          <td class="p-2 md:p-3 text-center">
+            <button onclick="cycleStatus(event, '${rec.id}')"
+              class="cell-chip-anim smooth-press px-2 md:px-2.5 py-0.5 md:py-1 rounded-full text-[10px] md:text-xs font-extrabold border ${getStatusBadgeClass(rec.status)} whitespace-nowrap">
+              ${rec.status}
+            </button>
+          </td>
+          <td class="p-2 md:p-3 text-center">
+            ${attCount > 0
+              ? `<button onclick="openAttachments(event, '${rec.id}')" class="cell-chip-anim smooth-press px-2 py-0.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-[11px] font-bold text-slate-700 inline-flex items-center gap-1 tabular-nums">
+                   <i data-lucide="paperclip" class="w-3 h-3 text-amber-600"></i> ${toEnDigits(attCount)}
+                 </button>`
+              : ""}
+          </td>
+          <td class="p-2 md:p-3 text-center">
+            <button onclick="deleteSingleRecord(event, '${rec.id}')" title="حذف السجل" class="cell-chip-anim smooth-press p-1 md:p-1.5 rounded-lg text-red-600 hover:bg-red-50">
+              <i data-lucide="trash-2" class="w-3.5 h-3.5 md:w-4 md:h-4"></i>
+            </button>
+          </td>
+        `;
+        fragment.appendChild(tr);
+      });
+
+      tbody.appendChild(fragment);
+      updateBulkDeleteUI();
+      lucide.createIcons();
+    }
+
+    function renderDailyReviewList() {
+      const reviewList = getDailyReviewRecords();
+      const tbody = document.getElementById("daily-review-tbody");
+      const empty = document.getElementById("daily-review-empty");
+      const deleteAllBtn = document.getElementById("delete-all-daily-btn");
+      if (!tbody || !empty) return;
+
+      if (deleteAllBtn) deleteAllBtn.disabled = reviewList.length === 0;
+      tbody.innerHTML = "";
+
+      if (reviewList.length === 0) {
+        empty.classList.remove("hidden");
+        updateDailyBulkDeleteUI();
+        return;
+      }
+      empty.classList.add("hidden");
+
+      const fragment = document.createDocumentFragment();
+      reviewList.forEach((rec, index) => {
+        const tr = document.createElement("tr");
+        tr.className = "record-row bg-blue-50/35";
+        const isChecked = dailySelectedIds.has(rec.id) ? "checked" : "";
+        const attCount = rec.attachments ? rec.attachments.length : 0;
+
+        tr.innerHTML = `
+          <td class="p-2 md:p-2.5">
+            <input type="checkbox" ${isChecked} onchange="toggleDailyRowSelect('${rec.id}', this.checked)" class="w-3.5 h-3.5 md:w-4 md:h-4 accent-red-600 rounded cursor-pointer">
+          </td>
+          <td onclick="openRecordEditorFromCell(event, '${rec.id}')" class="p-2 md:p-2.5 text-center font-bold tabular-nums whitespace-nowrap">
+            <span class="cell-chip-anim px-1.5 py-0.5 rounded-md bg-white/80 staff-amber-text">${toEnDigits(index + 1)}</span>
+          </td>
+          <td onclick="openRecordEditorFromCell(event, '${rec.id}')" class="p-2 md:p-2.5 font-bold whitespace-nowrap tabular-nums">
+            <span class="cell-chip-anim px-2 py-0.5 rounded-md bg-white/80 staff-amber-text">${formatDisplayDate(rec.date)}</span>
+          </td>
+          <td onclick="openRecordEditorFromCell(event, '${rec.id}')" class="p-2 md:p-2.5 font-extrabold whitespace-nowrap">
+            <span class="cell-chip-anim px-2 py-0.5 rounded-md bg-amber-50 staff-amber-text">${rec.trader || ""}</span>
+          </td>
+          <td onclick="openRecordEditorFromCell(event, '${rec.id}')" class="p-2 md:p-2.5 font-bold whitespace-nowrap">
+            <span class="cell-chip-anim px-2 py-0.5 rounded-md bg-sky-50 staff-amber-text">${rec.client || ""}</span>
+          </td>
+          <td onclick="openRecordEditorFromCell(event, '${rec.id}')" class="p-2 md:p-2.5 font-extrabold whitespace-nowrap">
+            <span class="cell-chip-anim px-2 py-0.5 rounded-md bg-blue-50 staff-amber-text">${rec.device || "-"}</span>
+          </td>
+          <td onclick="openRecordEditorFromCell(event, '${rec.id}')" class="p-2 md:p-2.5 text-center font-black tabular-nums">
+            <span class="cell-chip-anim px-2 py-0.5 rounded-md bg-amber-50 border border-amber-200/70 staff-amber-text">${toEnDigits(rec.qty)}</span>
+          </td>
+          <td onclick="openRecordEditorFromCell(event, '${rec.id}')" class="p-2 md:p-2.5 max-w-xs parts-col" title="${(rec.parts || "").replace(/"/g, '&quot;')}">
+            <span class="staff-amber-text">${rec.parts || ""}</span>
+          </td>
+          <td onclick="openRecordEditorFromCell(event, '${rec.id}')" class="p-2 md:p-2.5 text-center font-extrabold tabular-nums">
+            <span class="cell-chip-anim px-2 py-0.5 rounded-md bg-purple-50 border border-purple-200/70 staff-amber-text">${toEnDigits(rec.cost)}</span>
+          </td>
+          <td onclick="openRecordEditorFromCell(event, '${rec.id}')" class="p-2 md:p-2.5 text-center">
+            <span class="cell-chip-anim px-2 md:px-2.5 py-0.5 md:py-1 rounded-full text-[10px] md:text-xs font-extrabold border ${getStatusBadgeClass(rec.status)} whitespace-nowrap">
+              ${rec.status}
+            </span>
+          </td>
+          <td class="p-2 md:p-2.5 text-center">
+            ${attCount > 0
+              ? `<button onclick="openAttachments(event, '${rec.id}')" class="cell-chip-anim smooth-press px-2 py-0.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-[11px] font-bold text-slate-700 inline-flex items-center gap-1 tabular-nums">
+                   <i data-lucide="paperclip" class="w-3 h-3 text-amber-600"></i> ${toEnDigits(attCount)}
+                 </button>`
+              : ""}
+          </td>
+          <td class="p-2 md:p-2.5 text-center">
+            <button onclick="deleteSingleRecord(event, '${rec.id}')" title="حذف السجل" class="cell-chip-anim smooth-press p-1 md:p-1.5 rounded-lg text-red-600 hover:bg-red-50">
+              <i data-lucide="trash-2" class="w-3.5 h-3.5 md:w-4 md:h-4"></i>
+            </button>
+          </td>
+        `;
+        fragment.appendChild(tr);
+      });
+
+      tbody.appendChild(fragment);
+      updateDailyBulkDeleteUI();
+      lucide.createIcons();
+    }
+
+    function renderStaffList() {
+      const staffList = getStaffRecordsBase();
+      const tbody = document.getElementById("staff-records-tbody");
+      const empty = document.getElementById("staff-empty-state");
+      const deleteAllBtn = document.getElementById("delete-all-staff-btn");
+      if (!tbody || !empty) return;
+
+      if (deleteAllBtn) deleteAllBtn.disabled = staffList.length === 0;
+      tbody.innerHTML = "";
+
+      if (staffList.length === 0) {
+        empty.classList.remove("hidden");
+        updateStaffBulkDeleteUI();
+        return;
+      }
+      empty.classList.add("hidden");
+
+      const fragment = document.createDocumentFragment();
+      staffList.forEach((rec, index) => {
+        const tr = document.createElement("tr");
+        tr.className = "record-row bg-amber-50/35";
+        const isChecked = staffSelectedIds.has(rec.id) ? "checked" : "";
+        const attCount = rec.attachments ? rec.attachments.length : 0;
+
+        tr.innerHTML = `
+          <td class="p-2 md:p-2.5">
+            <input type="checkbox" ${isChecked} onchange="toggleStaffRowSelect('${rec.id}', this.checked)" class="w-3.5 h-3.5 md:w-4 md:h-4 accent-red-600 rounded cursor-pointer">
+          </td>
+          <td onclick="openRecordEditorFromCell(event, '${rec.id}')" class="p-2 md:p-2.5 text-center font-bold tabular-nums whitespace-nowrap">
+            <span class="cell-chip-anim px-1.5 py-0.5 rounded-md bg-white/80 staff-amber-text">${toEnDigits(index + 1)}</span>
+          </td>
+          <td onclick="openRecordEditorFromCell(event, '${rec.id}')" class="p-2 md:p-2.5 font-bold whitespace-nowrap tabular-nums">
+            <span class="cell-chip-anim px-2 py-0.5 rounded-md bg-white/80 staff-amber-text">${formatDisplayDate(rec.date)}</span>
+          </td>
+          <td onclick="openRecordEditorFromCell(event, '${rec.id}')" class="p-2 md:p-2.5 font-extrabold whitespace-nowrap">
+            <span class="cell-chip-anim px-2 py-0.5 rounded-md bg-amber-50 staff-amber-text">${rec.trader || ""}</span>
+          </td>
+          <td onclick="openRecordEditorFromCell(event, '${rec.id}')" class="p-2 md:p-2.5 font-bold whitespace-nowrap">
+            <span class="cell-chip-anim px-2 py-0.5 rounded-md bg-sky-50 staff-amber-text">${rec.client || ""}</span>
+          </td>
+          <td onclick="openRecordEditorFromCell(event, '${rec.id}')" class="p-2 md:p-2.5 font-extrabold whitespace-nowrap">
+            <span class="cell-chip-anim px-2 py-0.5 rounded-md bg-blue-50 staff-amber-text">${rec.device || "-"}</span>
+          </td>
+          <td onclick="openRecordEditorFromCell(event, '${rec.id}')" class="p-2 md:p-2.5 text-center font-black tabular-nums">
+            <span class="cell-chip-anim px-2 py-0.5 rounded-md bg-amber-50 border border-amber-200/70 staff-amber-text">${toEnDigits(rec.qty)}</span>
+          </td>
+          <td onclick="openRecordEditorFromCell(event, '${rec.id}')" class="p-2 md:p-2.5 max-w-xs parts-col" title="${(rec.parts || "").replace(/"/g, '&quot;')}">
+            <span class="staff-amber-text">${rec.parts || ""}</span>
+          </td>
+          <td onclick="openRecordEditorFromCell(event, '${rec.id}')" class="p-2 md:p-2.5 text-center font-extrabold tabular-nums">
+            <span class="cell-chip-anim px-2 py-0.5 rounded-md bg-purple-50 border border-purple-200/70 staff-amber-text">${toEnDigits(rec.cost)}</span>
+          </td>
+          <td onclick="openRecordEditorFromCell(event, '${rec.id}')" class="p-2 md:p-2.5 text-center">
+            <span class="cell-chip-anim px-2 md:px-2.5 py-0.5 md:py-1 rounded-full text-[10px] md:text-xs font-extrabold border ${getStatusBadgeClass(rec.status)} whitespace-nowrap">
+              ${rec.status}
+            </span>
+          </td>
+          <td class="p-2 md:p-2.5 text-center">
+            ${attCount > 0
+              ? `<button onclick="openAttachments(event, '${rec.id}')" class="cell-chip-anim smooth-press px-2 py-0.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-[11px] font-bold text-slate-700 inline-flex items-center gap-1 tabular-nums">
+                   <i data-lucide="paperclip" class="w-3 h-3 text-amber-600"></i> ${toEnDigits(attCount)}
+                 </button>`
+              : ""}
+          </td>
+          <td class="p-2 md:p-2.5 text-center">
+            <button onclick="deleteSingleRecord(event, '${rec.id}')" title="حذف السجل" class="cell-chip-anim smooth-press p-1 md:p-1.5 rounded-lg text-red-600 hover:bg-red-50">
+              <i data-lucide="trash-2" class="w-3.5 h-3.5 md:w-4 md:h-4"></i>
+            </button>
+          </td>
+        `;
+        fragment.appendChild(tr);
+      });
+
+      tbody.appendChild(fragment);
+      updateStaffBulkDeleteUI();
+      lucide.createIcons();
+    }
+
+    function renderAllLists() {
+      renderDashboard();
+      renderDailyReviewList();
+      renderStaffList();
+    }
+
+    window.toggleDailyRowSelect = function (id, checked) {
+      if (checked) dailySelectedIds.add(id);
+      else dailySelectedIds.delete(id);
+      SoundEngine.playToggleClick(checked);
+      updateDailyBulkDeleteUI();
+    };
+
+    window.toggleDailySelectAll = function (checked) {
+      const list = getDailyReviewRecords();
+      if (checked) list.forEach(r => dailySelectedIds.add(r.id));
+      else dailySelectedIds.clear();
+      SoundEngine.playToggleClick(checked);
+      renderDailyReviewList();
+    };
+
+    function updateDailyBulkDeleteUI() {
+      const list = getDailyReviewRecords();
+      const validIds = new Set(list.map(r => r.id));
+      [...dailySelectedIds].forEach(id => {
+        if (!validIds.has(id)) dailySelectedIds.delete(id);
+      });
+
+      const countEl = document.getElementById("daily-selected-count");
+      const btn = document.getElementById("daily-delete-selected-btn");
+      const selectAllBox = document.getElementById("daily-select-all-checkbox");
+      if (countEl) countEl.textContent = toEnDigits(dailySelectedIds.size);
+      if (btn) btn.disabled = dailySelectedIds.size === 0;
+      if (selectAllBox) {
+        selectAllBox.checked = list.length > 0 && dailySelectedIds.size === list.length;
+      }
+    }
+
+    window.openDeleteSelectedDailyModal = function () {
+      if (dailySelectedIds.size === 0) return;
+      SoundEngine.playDeleteClick(true);
+      const targets = getDailyReviewRecords().filter(r => dailySelectedIds.has(r.id));
+      document.getElementById("delete-modal-title").textContent = "تأكيد حذف المحدد";
+      document.getElementById("delete-modal-desc").textContent = `عدد السجلات المحددة ${toEnDigits(targets.length)}`;
+      document.getElementById("delete-preview-list").innerHTML = targets
+        .map((r, i) => `<li>${toEnDigits(i + 1)} ${formatDisplayDate(r.date)} ${r.device || ""} ${r.trader || r.client || ""}</li>`)
+        .join("");
+
+      pendingDeleteAction = () => {
+        const idsToDelete = [...dailySelectedIds];
+        records = records.filter(r => !dailySelectedIds.has(r.id));
+        dailySelectedIds.clear();
+        addActivity("تسجيل صيانة", `حذف ${toEnDigits(idsToDelete.length)} سجلات محددة`);
+        idsToDelete.forEach(id => syncDeleteBackground(id));
+        renderAllLists();
+        renderActivity();
+        SoundEngine.playDeleteClick(true);
+      };
+      showDeleteModal();
+    };
+
+    window.openDeleteAllDailyModal = function () {
+      const targets = getDailyReviewRecords();
+      if (targets.length === 0) return;
+
+      SoundEngine.playDeleteClick(true);
+      document.getElementById("delete-modal-title").textContent = "تأكيد حذف الكل";
+      document.getElementById("delete-modal-desc").textContent = `عدد السجلات ${toEnDigits(targets.length)}`;
+      document.getElementById("delete-preview-list").innerHTML = targets
+        .map((r, i) => `<li>${toEnDigits(i + 1)} ${formatDisplayDate(r.date)} ${r.device || ""} ${r.trader || r.client || ""}</li>`)
+        .join("");
+
+      pendingDeleteAction = () => {
+        const ids = targets.map(r => r.id);
+        records = records.filter(r => !(r.isPendingDailyReview && !r.isPendingStaffReview));
+        ids.forEach(id => {
+          selectedIds.delete(id);
+          dailySelectedIds.delete(id);
+        });
+        addActivity("تسجيل صيانة", `حذف كل السجلات (${toEnDigits(ids.length)})`);
+        ids.forEach(id => syncDeleteBackground(id));
+        renderAllLists();
+        renderActivity();
+        SoundEngine.playDeleteClick(true);
+      };
+      showDeleteModal();
+    };
+
+    window.toggleStaffRowSelect = function (id, checked) {
+      if (checked) staffSelectedIds.add(id);
+      else staffSelectedIds.delete(id);
+      SoundEngine.playToggleClick(checked);
+      updateStaffBulkDeleteUI();
+    };
+
+    window.toggleStaffSelectAll = function (checked) {
+      const staffList = getStaffRecordsBase();
+      if (checked) staffList.forEach(r => staffSelectedIds.add(r.id));
+      else staffSelectedIds.clear();
+      SoundEngine.playToggleClick(checked);
+      renderStaffList();
+    };
+
+    function updateStaffBulkDeleteUI() {
+      const staffList = getStaffRecordsBase();
+      const validIds = new Set(staffList.map(r => r.id));
+      [...staffSelectedIds].forEach(id => {
+        if (!validIds.has(id)) staffSelectedIds.delete(id);
+      });
+
+      const countEl = document.getElementById("staff-selected-count");
+      const btn = document.getElementById("staff-delete-selected-btn");
+      const selectAllBox = document.getElementById("staff-select-all-checkbox");
+      if (countEl) countEl.textContent = toEnDigits(staffSelectedIds.size);
+      if (btn) btn.disabled = staffSelectedIds.size === 0;
+      if (selectAllBox) {
+        selectAllBox.checked = staffList.length > 0 && staffSelectedIds.size === staffList.length;
+      }
+    }
+
+    window.openDeleteSelectedStaffModal = function () {
+      if (staffSelectedIds.size === 0) return;
+      SoundEngine.playDeleteClick(true);
+      const targets = getStaffRecordsBase().filter(r => staffSelectedIds.has(r.id));
+      document.getElementById("delete-modal-title").textContent = "تأكيد حذف المحدد";
+      document.getElementById("delete-modal-desc").textContent = `عدد السجلات المحددة ${toEnDigits(targets.length)}`;
+      document.getElementById("delete-preview-list").innerHTML = targets
+        .map((r, i) => `<li>${toEnDigits(i + 1)} ${formatDisplayDate(r.date)} ${r.device || ""} ${r.trader || r.client || ""}</li>`)
+        .join("");
+
+      pendingDeleteAction = () => {
+        const idsToDelete = [...staffSelectedIds];
+        records = records.filter(r => !staffSelectedIds.has(r.id));
+        staffSelectedIds.clear();
+        addActivity("قائمة الموظف", `حذف ${toEnDigits(idsToDelete.length)} سجلات محددة`);
+        idsToDelete.forEach(id => syncDeleteBackground(id));
+        renderAllLists();
+        renderActivity();
+        SoundEngine.playDeleteClick(true);
+      };
+      showDeleteModal();
+    };
+
+    window.openDeleteAllStaffModal = function () {
+      const staffTargets = getStaffRecordsBase();
+      if (staffTargets.length === 0) return;
+
+      SoundEngine.playDeleteClick(true);
+      document.getElementById("delete-modal-title").textContent = "تأكيد حذف الكل";
+      document.getElementById("delete-modal-desc").textContent = `عدد السجلات ${toEnDigits(staffTargets.length)}`;
+      document.getElementById("delete-preview-list").innerHTML = staffTargets
+        .map((r, i) => `<li>${toEnDigits(i + 1)} ${formatDisplayDate(r.date)} ${r.device || ""} ${r.trader || r.client || ""}</li>`)
+        .join("");
+
+      pendingDeleteAction = () => {
+        const ids = staffTargets.map(r => r.id);
+        records = records.filter(r => !r.isPendingStaffReview);
+        ids.forEach(id => {
+          selectedIds.delete(id);
+          staffSelectedIds.delete(id);
+        });
+        addActivity("قائمة الموظف", `حذف كل السجلات (${toEnDigits(ids.length)})`);
+        ids.forEach(id => syncDeleteBackground(id));
+        renderAllLists();
+        renderActivity();
+        SoundEngine.playDeleteClick(true);
+      };
+      showDeleteModal();
+    };
+
+    window.deleteSingleRecord = function (event, id) {
+      if (event) event.stopPropagation();
+      const rec = records.find(r => r.id === id);
+      if (!rec) return;
+      const sec = rec.isPendingStaffReview ? "قائمة الموظف" : (rec.isPendingDailyReview ? "تسجيل صيانة" : "السجلات");
+      SoundEngine.playDeleteClick(false);
+      document.getElementById("delete-modal-title").textContent = "تأكيد حذف السجل";
+      document.getElementById("delete-modal-desc").textContent = "";
+      document.getElementById("delete-preview-list").innerHTML = `<li>${formatDisplayDate(rec.date)} ${rec.device || ""} ${rec.trader || rec.client || ""}</li>`;
+      pendingDeleteAction = () => {
+        records = records.filter(r => r.id !== id);
+        selectedIds.delete(id);
+        dailySelectedIds.delete(id);
+        staffSelectedIds.delete(id);
+        addActivity(sec, `حذف سجل (${rec.device || "بدون صنف"}) بتاريخ ${formatDisplayDate(rec.date)}`);
+        syncDeleteBackground(id);
+        SoundEngine.playDeleteClick(false);
+        renderAllLists();
+        renderActivity();
+      };
+      showDeleteModal();
+    };
+
+    window.toggleRowSelect = function (id, checked) {
+      if (checked) selectedIds.add(id);
+      else selectedIds.delete(id);
+      SoundEngine.playToggleClick(checked);
+      updateBulkDeleteUI();
+    };
+
+    window.toggleSelectAll = function (checked) {
+      const filtered = getFilteredRecords();
+      if (checked) filtered.forEach(r => selectedIds.add(r.id));
+      else selectedIds.clear();
+      SoundEngine.playToggleClick(checked);
+      renderDashboard();
+    };
+
+    function updateBulkDeleteUI() {
+      const countEl = document.getElementById("selected-count");
+      const btn = document.getElementById("delete-selected-btn");
+      if (countEl) countEl.textContent = toEnDigits(selectedIds.size);
+      if (btn) btn.disabled = selectedIds.size === 0;
+    }
+
+    window.openDeleteSelectedModal = function () {
+      if (selectedIds.size === 0) return;
+      SoundEngine.playDeleteClick(true);
+      const targets = records.filter(r => selectedIds.has(r.id));
+      document.getElementById("delete-modal-title").textContent = "تأكيد حذف المحدد";
+      document.getElementById("delete-modal-desc").textContent = `عدد السجلات المحددة ${toEnDigits(targets.length)}`;
+      document.getElementById("delete-preview-list").innerHTML = targets
+        .map((r, i) => `<li>${toEnDigits(i + 1)} ${formatDisplayDate(r.date)} ${r.device || ""} ${r.trader || r.client || ""}</li>`)
+        .join("");
+
+      pendingDeleteAction = () => {
+        const idsToDelete = [...selectedIds];
+        records = records.filter(r => !selectedIds.has(r.id));
+        selectedIds.clear();
+        addActivity("السجلات", `حذف ${toEnDigits(idsToDelete.length)} سجلات محددة`);
+        idsToDelete.forEach(id => syncDeleteBackground(id));
+        SoundEngine.playDeleteClick(true);
+        renderAllLists();
+        renderActivity();
+      };
+      showDeleteModal();
+    };
+
+    window.openDeleteMonthModal = function () {
+      const frontMonth = toEnDigits(document.getElementById("front-month-picker").value);
+      const reportMonth = toEnDigits(document.getElementById("report-month-picker").value);
+      const targetMonth = frontMonth || reportMonth || getTodayISO().slice(0, 7);
+      syncMonthPicker(targetMonth);
+
+      const monthTargets = getApprovedMainRecords().filter(r => r.date && toEnDigits(r.date).startsWith(targetMonth));
+
+      SoundEngine.playDeleteClick(true);
+      document.getElementById("delete-modal-title").textContent = `حذف سجل شهر ${toEnDigits(targetMonth)}`;
+      document.getElementById("delete-modal-desc").textContent = `عدد سجلات الشهر ${toEnDigits(monthTargets.length)}`;
+      document.getElementById("delete-preview-list").innerHTML = monthTargets.length > 0
+        ? monthTargets.map((r, i) => `<li>${toEnDigits(i + 1)} ${formatDisplayDate(r.date)} ${r.device || ""} ${r.trader || r.client || ""}</li>`).join("")
+        : "<li>لا توجد سجلات</li>";
+
+      pendingDeleteAction = () => {
+        if (monthTargets.length === 0) return;
+        const ids = monthTargets.map(r => r.id);
+        records = records.filter(r => !(r.date && toEnDigits(r.date).startsWith(targetMonth) && !r.isPendingStaffReview && !r.isPendingDailyReview));
+        ids.forEach(id => selectedIds.delete(id));
+        addActivity("السجلات", `حذف السجل الشهري ${toEnDigits(targetMonth)} (${toEnDigits(ids.length)} سجلات)`);
+        ids.forEach(id => syncDeleteBackground(id));
+        SoundEngine.playDeleteClick(true);
+        renderAllLists();
+        renderActivity();
+      };
+      showDeleteModal();
+    };
+
+    function showDeleteModal() {
+      const modal = document.getElementById("delete-modal");
+      modal.scrollTop = 0;
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+      lucide.createIcons();
+    }
+
+    window.closeDeleteModal = function () {
+      pendingDeleteAction = null;
+      const modal = document.getElementById("delete-modal");
+      if (!modal.classList.contains("hidden")) {
+        SoundEngine.playModalClick(false);
+      }
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    };
+
+    document.getElementById("confirm-delete-btn").addEventListener("click", () => {
+      const fn = pendingDeleteAction;
+      pendingDeleteAction = null;
+      const modal = document.getElementById("delete-modal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+      if (fn) fn();
+    });
+
+    window.downloadAttachmentFile = function (recId, attIndex) {
+      const rec = records.find(r => r.id === recId);
+      if (!rec || !rec.attachments || !rec.attachments[attIndex]) return;
+      const att = rec.attachments[attIndex];
+      const safeName = att.name || `attachment-${toEnDigits(attIndex + 1)}`;
+      const link = document.createElement("a");
+      link.href = att.data;
+      link.download = safeName;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    };
+
+    window.openAttachments = function (event, id) {
+      if (event) event.stopPropagation();
+      const rec = records.find(r => r.id === id);
+      if (!rec || !rec.attachments) return;
+      SoundEngine.playModalClick(true);
+      const viewer = document.getElementById("attachments-viewer");
+      viewer.innerHTML = "";
+      rec.attachments.forEach((att, idx) => {
+        const card = document.createElement("div");
+        card.className = "border border-slate-200 rounded-2xl p-2.5 bg-slate-50 flex flex-col justify-between gap-2";
+
+        const mediaHtml = att.type && att.type.startsWith("image/")
+          ? `<img src="${att.data}" alt="${att.name || ""}" class="w-full h-48 object-contain rounded-xl bg-white border border-slate-200" />`
+          : `<div class="w-full h-48 rounded-xl bg-white border border-slate-200 flex flex-col items-center justify-center text-slate-600 gap-2">
+               <i data-lucide="file-text" class="w-8 h-8 text-blue-600"></i>
+               <span class="text-xs font-bold px-2 text-center break-all">${att.name || "ملف"}</span>
+             </div>`;
+
+        card.innerHTML = `
+          ${mediaHtml}
+          <div class="flex items-center justify-between gap-2 pt-1">
+            <span class="text-[11px] font-bold text-slate-700 truncate">${att.name || "مرفق"}</span>
+            <button type="button" onclick="downloadAttachmentFile('${rec.id}', ${idx})"
+              class="smooth-press shrink-0 px-2.5 py-1 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-[11px] font-extrabold inline-flex items-center gap-1 shadow-xs">
+              <i data-lucide="download" class="w-3.5 h-3.5"></i>
+              <span>تنزيل</span>
+            </button>
+          </div>
+        `;
+        viewer.appendChild(card);
+      });
+      const modal = document.getElementById("attachments-modal");
+      modal.scrollTop = 0;
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+      lucide.createIcons();
+    };
+
+    window.closeAttachmentsModal = function () {
+      const modal = document.getElementById("attachments-modal");
+      if (!modal.classList.contains("hidden")) {
+        SoundEngine.playModalClick(false);
+      }
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    };
+
+    function renderActivity() {
+      const container = document.getElementById("activity-list");
+
+      if (!activityStore.items || activityStore.items.length === 0) {
+        container.innerHTML = '<p class="text-xs text-slate-400 text-center py-6 md:col-span-2">لا توجد حركات مسجلة</p>';
+        return;
+      }
+      container.innerHTML = activityStore.items.map(a => `
+        <div class="p-2.5 md:p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-3 transition hover:bg-blue-50/70 hover:border-blue-200">
+          <div class="space-y-0.5">
+            <span class="cell-chip-anim inline-block text-[10px] font-black px-2 py-0.5 rounded-md bg-blue-100 text-blue-800">${a.section || "السجلات"}</span>
+            <p class="text-xs md:text-sm font-bold text-slate-800">${toEnDigits(a.action || a.text || "")}</p>
+          </div>
+          <span class="cell-chip-anim px-2 py-0.5 rounded-md bg-white border border-slate-200 text-[11px] md:text-xs font-bold text-slate-600 whitespace-nowrap tabular-nums">${toEnDigits(a.datetime || a.time || "")}</span>
+        </div>
+      `).join("");
+    }
+
+    function getReportHeaderAndSummaryHTML(title, countVal, qtyVal, costVal, extraLine = "") {
+      return `
+        <div style="padding-bottom:6px; margin-bottom:6px;">
+          <div style="display:flex; justify-content:space-between; align-items:flex-start; border-bottom:2px solid #0f172a; padding-bottom:8px;">
+            <div>
+              <h1 style="font-size:18px; font-weight:900; margin:0; color:#0f172a;">${title}</h1>
+              ${extraLine ? `<p style="font-size:11.5px; font-weight:800; color:#334155; margin:3px 0 0 0;">${toEnDigits(extraLine)}</p>` : ""}
+            </div>
+            <div style="text-align:left;">
+              <p style="font-size:10.5px; font-weight:700; color:#1e293b; margin:0;">إعداد: توماس عاطف</p>
+              <p style="font-size:10.5px; font-weight:700; color:#475569; margin:2px 0 0 0;">تاريخ الإصدار ${formatIssueDateOnly()}</p>
+              <div style="display:flex; align-items:center; justify-content:flex-end; gap:6px; margin-top:4px;">
+                <span style="font-size:13px; font-weight:900; letter-spacing:1.5px; color:#0f172a;">HUMMER</span>
+                <span style="display:inline-flex; width:20px; height:20px; background:#0f172a; border-radius:5px; align-items:center; justify-content:center; border:1.5px solid #f59e0b;">
+                  <svg width="13" height="13" viewBox="0 0 64 64" fill="none">
+                    <path d="M12 14H22V27H42V14H52V50H42V36H22V50H12V14Z" fill="#f59e0b"/>
+                  </svg>
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <div class="summary-box-below-line">
+            <span>عدد السجلات ${toEnDigits(countVal)}</span>
+            <span>إجمالي الكمية ${toEnDigits(qtyVal)}</span>
+            <span>إجمالي التكلفة ${toEnDigits(costVal)}</span>
+          </div>
+        </div>
+      `;
+    }
+
+    function buildTableHTML(list, minRowsTarget = 24) {
+      const rows = list.map((r, idx) => {
+        const num = toEnDigits(idx + 1);
+        return `
+          <tr>
+            <td style="text-align:center; font-weight:bold;">${num}</td>
+            <td style="text-align:center;">${r.status || ""}</td>
+            <td style="font-weight:bold;">${r.trader || ""}</td>
+            <td style="font-weight:bold;">${r.client || ""}</td>
+            <td style="font-weight:bold;">${r.device || ""}</td>
+            <td style="text-align:center; font-weight:bold;">${toEnDigits(r.qty)}</td>
+            <td>${r.parts || ""}</td>
+            <td style="text-align:center; font-weight:bold;">${toEnDigits(r.cost)}</td>
+            <td style="white-space:nowrap;">${formatDisplayDate(r.date)}</td>
+          </tr>
+        `;
+      }).join("");
+
+      const missingRows = Math.max(0, minRowsTarget - list.length);
+      const fillerRows = Array.from({ length: missingRows }, () => `
+        <tr class="filler-row">
+          <td>&nbsp;</td>
+          <td>&nbsp;</td>
+          <td>&nbsp;</td>
+          <td>&nbsp;</td>
+          <td>&nbsp;</td>
+          <td>&nbsp;</td>
+          <td>&nbsp;</td>
+          <td>&nbsp;</td>
+          <td>&nbsp;</td>
+        </tr>
+      `).join("");
+
+      return `
+        <table>
+          <thead>
+            <tr>
+              <th style="width:30px; text-align:center;">م</th>
+              <th style="width:90px; text-align:center;">الحالة</th>
+              <th>التاجر</th>
+              <th>العميل</th>
+              <th>الصنف / الجهاز</th>
+              <th style="width:50px; text-align:center;">الكمية</th>
+              <th>قطع الغيار / ما تم عمله</th>
+              <th style="width:58px; text-align:center;">السعر</th>
+              <th style="width:80px;">التاريخ</th>
+            </tr>
+          </thead>
+          <tbody>${rows}${fillerRows}</tbody>
+        </table>
+      `;
+    }
+
+    function fillPrintedTablesToPageHeight(containerDoc) {
+      const pages = containerDoc.querySelectorAll(".page-break-day");
+      const targets = pages.length > 0 ? [...pages] : [containerDoc.querySelector("#print-area, body")];
+
+      targets.forEach((pageEl) => {
+        if (!pageEl) return;
+        const table = pageEl.querySelector("table");
+        const tbody = table && table.querySelector("tbody");
+        if (!table || !tbody) return;
+
+        const A4_CONTENT_HEIGHT_PX = 990;
+        const pageRect = pageEl.getBoundingClientRect();
+        const usedHeight = pageRect.height;
+        const remaining = A4_CONTENT_HEIGHT_PX - usedHeight;
+
+        if (remaining > 22) {
+          const sampleRow = tbody.querySelector("tr");
+          const rowHeight = sampleRow ? Math.max(22, sampleRow.getBoundingClientRect().height || 24) : 24;
+          const extraCount = Math.floor(remaining / rowHeight);
+          for (let i = 0; i < extraCount; i++) {
+            const tr = containerDoc.createElement("tr");
+            tr.className = "filler-row";
+            tr.innerHTML = `
+              <td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td>
+              <td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td>
+            `;
+            tbody.appendChild(tr);
+          }
+        }
+      });
+    }
+
+    function launchReportPrint(htmlContent, docTitle) {
+      const printArea = document.getElementById("print-area");
+      printArea.innerHTML = htmlContent;
+      fillPrintedTablesToPageHeight(document);
+
+      try {
+        const win = window.open("", "_blank");
+        if (win && win.document) {
+          win.document.open();
+          win.document.write(`
+            <!DOCTYPE html>
+            <html lang="ar" dir="rtl">
+            <head>
+              <meta charset="UTF-8" />
+              <title>${docTitle || "HUMMER"}</title>
+              <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+              <style>
+                * { font-family: 'Cairo', sans-serif; box-sizing: border-box; }
+                body { margin: 0; padding: 12px; background: #f8fafc; color: #000; }
+                .no-print {
+                  position: sticky; top: 0; z-index: 20;
+                  background: #0f172a; color: #fff; padding: 10px 14px;
+                  border-radius: 10px; margin-bottom: 12px;
+                  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+                }
+                .pdf-btn {
+                  background: #f59e0b; color: #0f172a; border: none;
+                  padding: 8px 18px; border-radius: 8px; font-weight: 900;
+                  cursor: pointer; font-size: 13px;
+                }
+                @page { size: A4 portrait; margin: 6mm 8mm; }
+                .page-break-day { page-break-after: always; break-after: page; }
+                .page-break-day:last-child { page-break-after: auto; break-after: auto; }
+                table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 11px; background: #fff; }
+                th, td { border: 1px solid #334155; padding: 4.5px 6.5px; text-align: right; vertical-align: middle; }
+                th { background-color: #f1f5f9 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; font-weight: 800; }
+                tr.filler-row td { height: 24px; color: transparent; }
+                .summary-box-below-line {
+                  margin-top: 8px; padding: 7px 11px; border: 1px solid #cbd5e1;
+                  border-radius: 10px; background: #ffffff; font-size: 11.5px;
+                  font-weight: 800; color: #0f172a; display: flex; flex-wrap: wrap; gap: 16px;
+                }
+                .monthly-grand-summary {
+                  margin-top: 10px; padding: 10px 13px; border: 2px solid #0f172a;
+                  border-radius: 12px; background: #f8fafc; font-size: 12px;
+                  font-weight: 900; color: #0f172a; display: flex; flex-wrap: wrap;
+                  justify-content: space-between; gap: 14px;
+                }
+                @media print {
+                  body { padding: 0; background: #fff; }
+                  .no-print { display: none !important; }
+                }
+              </style>
+            </head>
+            <body>
+              <div class="no-print">
+                <span style="font-size:13px; font-weight:800;">HUMMER — اختر "حفظ بتنسيق PDF / Save as PDF" من نافذة الطباعة</span>
+                <button class="pdf-btn" onclick="window.print()">حفظ PDF / طباعة</button>
+              </div>
+              ${htmlContent}
+            </body>
+            </html>
+          `);
+          win.document.close();
+          win.focus();
+          fillPrintedTablesToPageHeight(win.document);
+          setTimeout(() => {
+            try { win.print(); } catch (_) {}
+          }, 260);
+          return;
+        }
+      } catch (_) {}
+
+      setTimeout(() => {
+        try { window.print(); } catch (_) {}
+      }, 180);
+    }
+
+    window.saveAndPrintDailyReport = function () {
+      const todayISO = getTodayISO();
+      const dayRecords = getApprovedMainRecords().filter(r => toEnDigits(r.date) === todayISO);
+      if (dayRecords.length === 0) {
+        alert("لا توجد سجلات معتمدة بتاريخ اليوم");
+        return;
+      }
+
+      const qty = dayRecords.reduce((s, r) => s + (Number(toEnDigits(r.qty)) || 0), 0);
+      const cost = dayRecords.reduce((s, r) => s + (Number(toEnDigits(r.cost)) || 0), 0);
+
+      const html = `
+        <div>
+          ${getReportHeaderAndSummaryHTML("تقرير الصيانة اليومي", dayRecords.length, qty, cost, "التاريخ " + formatDisplayDate(todayISO))}
+          ${buildTableHTML(dayRecords, 24)}
+        </div>
+      `;
+
+      localStorage.setItem(DAILY_SAVED_KEY, todayISO);
+      addActivity("التقارير", `حفظ وطباعة التقرير اليومي (${formatDisplayDate(todayISO)})`);
+      renderActivity();
+
+      launchReportPrint(html, "تقرير الصيانة اليومي - HUMMER");
+    };
+
+    window.printReport = function (mode) {
+      const cleanRecords = getApprovedMainRecords();
+
+      if (mode === "monthly") {
+        const monthVal = toEnDigits(document.getElementById("report-month-picker").value);
+        if (!monthVal) {
+          alert("اختر الشهر أولاً");
+          return;
+        }
+        const monthRecords = cleanRecords
+          .filter(r => r.date && toEnDigits(r.date).startsWith(monthVal))
+          .sort((a, b) => toEnDigits(a.date).localeCompare(toEnDigits(b.date)));
+
+        if (monthRecords.length === 0) {
+          alert("لا توجد سجلات معتمدة في هذا الشهر");
+          return;
+        }
+
+        const monthLabel = formatMonthArabic(monthVal);
+        const monthTotalCount = monthRecords.length;
+        const monthTotalQty = monthRecords.reduce((s, r) => s + (Number(toEnDigits(r.qty)) || 0), 0);
+        const monthTotalCost = monthRecords.reduce((s, r) => s + (Number(toEnDigits(r.cost)) || 0), 0);
+
+        const grouped = {};
+        monthRecords.forEach(r => {
+          const dKey = toEnDigits(r.date);
+          if (!grouped[dKey]) grouped[dKey] = [];
+          grouped[dKey].push(r);
+        });
+
+        const days = Object.keys(grouped).sort();
+        const html = days.map((dayDate, dayIdx) => {
+          const dayList = grouped[dayDate];
+          const dQty = dayList.reduce((s, r) => s + (Number(toEnDigits(r.qty)) || 0), 0);
+          const dCost = dayList.reduce((s, r) => s + (Number(toEnDigits(r.cost)) || 0), 0);
+          const isLastDay = dayIdx === days.length - 1;
+
+          const monthGrandBox = isLastDay ? `
+            <div class="monthly-grand-summary">
+              <span>إجمالي ${monthLabel}</span>
+              <span>عدد السجلات ${toEnDigits(monthTotalCount)}</span>
+              <span>إجمالي الكمية ${toEnDigits(monthTotalQty)}</span>
+              <span>إجمالي التكلفة ${toEnDigits(monthTotalCost)}</span>
+            </div>
+          ` : "";
+
+          return `
+            <div class="page-break-day">
+              ${getReportHeaderAndSummaryHTML(
+                "تقرير الصيانة الشهري",
+                dayList.length,
+                dQty,
+                dCost,
+                monthLabel
+              )}
+              ${buildTableHTML(dayList, isLastDay ? 20 : 24)}
+              ${monthGrandBox}
+            </div>
+          `;
+        }).join("");
+
+        addActivity("التقارير", `طباعة التقرير الشهري (${monthLabel})`);
+        renderActivity();
+        launchReportPrint(html, `${monthLabel} - HUMMER`);
+      } else {
+        if (cleanRecords.length === 0) {
+          alert("لا توجد سجلات معتمدة");
+          return;
+        }
+        const sorted = [...cleanRecords].sort((a, b) => toEnDigits(a.date).localeCompare(toEnDigits(b.date)));
+        const totalQty = sorted.reduce((s, r) => s + (Number(toEnDigits(r.qty)) || 0), 0);
+        const totalCost = sorted.reduce((s, r) => s + (Number(toEnDigits(r.cost)) || 0), 0);
+
+        const html = `
+          <div>
+            ${getReportHeaderAndSummaryHTML("تقرير قسم الصيانة والإصلاح", sorted.length, totalQty, totalCost)}
+            ${buildTableHTML(sorted, 24)}
+          </div>
+        `;
+
+        addActivity("التقارير", `طباعة التقرير الشامل (${toEnDigits(sorted.length)} سجلات)`);
+        renderActivity();
+        launchReportPrint(html, "تقرير قسم الصيانة - HUMMER");
+      }
+    };
+
+    initApp();
+  </script>
+</body>
+</html>
